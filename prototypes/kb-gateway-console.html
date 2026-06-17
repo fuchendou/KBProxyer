@@ -1491,7 +1491,7 @@
           <div class="page-header">
             <div>
               <h1>Retrieval Playground / 检索调试台</h1>
-              <div class="header-subtitle"><span class="mono-chip id">tenant: <span id="playgroundTenant">acme_prod</span></span> <span class="mono-chip">POST /v1/retrieve</span></div>
+              <div class="header-subtitle"><span class="mono-chip id"><span data-tenant-prefix>tenant:</span> <span id="playgroundTenant">acme_prod</span></span> <span class="mono-chip">POST /v1/retrieve</span></div>
             </div>
           </div>
           <div class="playground-shell">
@@ -1522,8 +1522,8 @@
                     <div class="request-group"><label for="topK">top_k</label><input class="field-inline" id="topK" min="1" max="20" type="number" value="8" /></div>
                     <div class="request-group"><label class="sr-only" for="fusionMode">Fusion mode</label><label for="fusionMode">fusion_mode</label><select class="field-inline" id="fusionMode"><option>weighted_blend</option><option>reciprocal_rank_fusion</option></select></div>
                   </div>
-                  <div class="switch-row"><span>Rerank <span class="mono muted">cohere-rerank-3</span></span><button class="switch on" type="button" data-switch aria-label="Toggle rerank" role="switch" aria-checked="true"><span></span></button></div>
-                  <div class="switch-row"><span>Multi-query <span class="mono muted">n=3</span></span><button class="switch" type="button" data-switch aria-label="Toggle multi-query" role="switch" aria-checked="false"><span></span></button></div>
+                  <div class="switch-row"><span><span id="rerankLabel">Rerank</span> <span class="mono muted">cohere-rerank-3</span></span><button class="switch on" type="button" id="rerankSwitch" data-switch aria-label="Toggle rerank" role="switch" aria-checked="true"><span></span></button></div>
+                  <div class="switch-row"><span><span id="multiQueryLabel">Multi-query</span> <span class="mono muted">n=3</span></span><button class="switch" type="button" id="multiQuerySwitch" data-switch aria-label="Toggle multi-query" role="switch" aria-checked="false"><span></span></button></div>
                 </div>
                 <div class="request-section">
                   <div class="request-section-title">Filters / 过滤条件</div>
@@ -1576,7 +1576,7 @@
             </div>
             <div class="action-row">
               <label class="sr-only" for="jobStatusFilter">Filter tasks by status</label>
-              <select class="field-inline" id="jobStatusFilter"><option>all statuses</option><option>queued</option><option>running</option><option>succeeded</option><option>failed</option></select>
+              <select class="field-inline" id="jobStatusFilter"><option value="all">all statuses</option><option value="queued">queued</option><option value="running">running</option><option value="succeeded">succeeded</option><option value="failed">failed</option></select>
               <button class="button primary" type="button" id="startJob"><i data-lucide="upload-cloud"></i>Start ingest</button>
             </div>
           </div>
@@ -1591,7 +1591,7 @@
           <div class="page-header">
             <div>
               <h1><span class="mono" id="jobDetailId">job_7f2a</span></h1>
-              <div class="header-subtitle"><span id="jobDetailStatus" class="badge ok"><span class="dot"></span>succeeded</span> target <span class="mono" id="jobDetailKb">kb_hr_policies</span></div>
+              <div class="header-subtitle"><span id="jobDetailStatus" class="badge ok"><span class="dot"></span>succeeded</span> <span data-job-target-label>target</span> <span class="mono" id="jobDetailKb">kb_hr_policies</span></div>
             </div>
             <div class="action-row">
               <button class="button secondary" type="button" id="retryJob"><i data-lucide="rotate-cw"></i>Retry</button>
@@ -1629,7 +1629,7 @@
           <div class="page-header">
             <div>
               <h1>Settings / 设置</h1>
-              <div class="header-subtitle"><span class="mono-chip id">tenant: <span id="settingsTenant">acme_prod</span></span></div>
+              <div class="header-subtitle"><span class="mono-chip id"><span data-tenant-prefix>tenant:</span> <span id="settingsTenant">acme_prod</span></span></div>
             </div>
             <button class="button primary" type="button" id="saveSettings" disabled><i data-lucide="save"></i>Save / 保存</button>
           </div>
@@ -1696,7 +1696,7 @@
               <h3>Identity / 标识</h3>
               <div class="form-row"><label for="displayName">Display name</label><input id="displayName" placeholder="HR Policies" value="HR Policies" /></div>
               <div class="form-row"><label for="knowledgeId">knowledge_id</label><input class="mono" id="knowledgeId" placeholder="kb_hr_policies" value="kb_hr_policies" /></div>
-              <div class="form-row"><label for="dataLocus">Data locus</label><select id="dataLocus"><option>hybrid</option><option>ingested</option><option>live</option></select></div>
+              <div class="form-row"><label for="dataLocus">Data locus</label><select id="dataLocus"><option value="hybrid">hybrid</option><option value="ingested">ingested</option><option value="live">live</option></select></div>
               <div class="field-hint">ingested = files or vector stores · live = queried in place · hybrid = both / ingested = 文件或向量库 · live = 实时查询 · hybrid = 两者</div>
               <div class="inline-warn" id="locusWarn" style="display:none"></div>
               <div class="form-row" id="embedRow"><label for="embedModel">Embedding model</label><select id="embedModel"><option>voyage-3</option><option>text-embedding-3-large</option></select></div>
@@ -1840,6 +1840,865 @@
 
     const transientLabels = {
       newSource: { zh: '新建', en: 'New' }
+    };
+
+    const I18N = {
+      en: {
+        'app.tagline': 'retrieval plane',
+        'app.lockTitle': 'Tenant is resolved from login session',
+        'aria.primaryNavigation': 'Primary navigation',
+        'aria.breadcrumb': 'Breadcrumb',
+        'aria.language': 'Language',
+        'aria.notifications': 'Notifications',
+        'aria.dismiss': 'Dismiss notification',
+        'aria.chart.tokenSpend': 'Token spend by time bucket (embedding + rerank)',
+        'aria.kbTable': 'Knowledge bases',
+        'aria.sourceTable': 'Data sources',
+        'aria.fileTable': 'Files',
+        'aria.jobsTable': 'Task monitoring',
+        'aria.resultView': 'Result view',
+        'aria.resolvedFilter': 'Resolved filter preview',
+        'aria.closeKbModal': 'Close create knowledge base dialog',
+        'aria.closeJsonDrawer': 'Close raw JSON drawer',
+        'aria.closeSourceDrawer': 'Close source drawer',
+        'aria.rawJson': 'Raw JSON',
+        'aria.toggleRerank': 'Toggle rerank',
+        'aria.toggleMultiQuery': 'Toggle multi-query',
+        'aria.filterTasks': 'Filter tasks by status',
+        'nav.dashboard': 'Dashboard',
+        'nav.knowledge': 'Knowledge Bases',
+        'nav.sources': 'Data Sources',
+        'nav.files': 'Files',
+        'nav.jobs': 'Task Monitoring',
+        'nav.playground': 'Playground',
+        'nav.settings': 'Settings',
+        'nav.docs': 'Docs',
+        'nav.collapse': 'Collapse',
+        'login.tagline': 'retrieve-only knowledge fabric',
+        'login.title': 'Operator Login',
+        'login.subtitle': 'Operators authenticate first; every KB, file, source, job, and retrieve request is then locked to the selected workspace.',
+        'login.email': 'Email',
+        'login.password': 'Password',
+        'login.workspace': 'Workspace',
+        'login.enter': 'Enter console',
+        'common.logout': 'Log out',
+        'common.newKb': 'New KB',
+        'common.newKnowledgeBase': 'New KB',
+        'common.newSource': 'New source',
+        'common.uploadFile': 'Upload file',
+        'common.chooseFiles': 'Choose files',
+        'common.startIngest': 'Start ingest',
+        'common.save': 'Save',
+        'common.saveKb': 'Save KB',
+        'common.saveSource': 'Save source',
+        'common.cancel': 'Cancel',
+        'common.reset': 'Reset',
+        'common.edit': 'Edit',
+        'common.delete': 'Delete',
+        'common.preview': 'Preview',
+        'common.viewDetails': 'View details',
+        'common.manage': 'Manage',
+        'common.retry': 'Retry',
+        'common.cannotCancel': 'Cannot cancel',
+        'common.copied': 'Copied',
+        'common.copiedClipboard': 'Copied to clipboard.',
+        'common.copyResponse': 'Copy response',
+        'common.registryCopied': 'Registry copied',
+        'common.responseCopied': 'Response copied',
+        'common.chunkCopied': 'chunk_id copied',
+        'common.prev': 'Prev',
+        'common.next': 'Next',
+        'common.all': 'all',
+        'common.allTypes': 'all types',
+        'common.allStatuses': 'all statuses',
+        'common.none': 'none',
+        'common.unknown': 'unknown',
+        'common.notAvailable': 'n/a',
+        'common.openFile': 'Open file',
+        'common.remove': 'Remove',
+        'dashboard.subtitle': 'Tenant-scoped fleet health, source status, usage budget, and recent control-plane activity.',
+        'dashboard.kpi.kb': 'Knowledge bases',
+        'dashboard.kpi.files': 'Managed files',
+        'dashboard.kpi.degraded': 'Degraded sources',
+        'dashboard.kpi.budget': 'Budget used today',
+        'dashboard.trend.kb': '+3 this week',
+        'dashboard.trend.files': 'tenant-scoped workspace',
+        'dashboard.trend.degraded': 'need operator action',
+        'dashboard.trend.budget': '1.2M tokens / 1.7M cap',
+        'dashboard.recentActivity': 'Recent activity',
+        'dashboard.sourceHealth': 'Source health',
+        'dashboard.usage': 'Usage Intelligence',
+        'dashboard.usageDefinition': 'Usage means tenant-scoped retrieval-plane consumption. Token spend (embedding + rerank) is additive and charted together; live connector calls (a request count) and cache savings (avoided cost) use different units, so they are tracked as standalone indicators rather than stacked.',
+        'dashboard.legend.embedding': 'embedding tokens',
+        'dashboard.legend.rerank': 'rerank tokens',
+        'dashboard.chartNote': 'Chart shows additive token spend only (embedding + rerank share one unit). Live calls and cache savings use different units and are reported as separate indicators below.',
+        'dashboard.metric.guardrail': 'Token guardrail configured in Settings. Current peak is <span class="mono">43.2k/min</span>.',
+        'dashboard.metric.latency': 'p95 retrieve latency after fan-out, fusion, and optional rerank.',
+        'dashboard.metric.cost': 'Estimated daily retrieval-plane cost; cache avoided about <span class="mono">$31.70</span>.',
+        'dashboard.breakdown.embedding': 'Embedding tokens · charted',
+        'dashboard.breakdown.embeddingSub': 'file parse and re-index tokens',
+        'dashboard.breakdown.rerank': 'Rerank tokens · charted',
+        'dashboard.breakdown.rerankSub': '<span class="mono">cohere-rerank-3</span> tokens',
+        'dashboard.breakdown.live': 'Live connector calls',
+        'dashboard.breakdown.liveSub': 'separate unit · HTTP/MCP/OpenAPI requests',
+        'dashboard.breakdown.cache': 'Cache savings',
+        'dashboard.breakdown.cacheSub': 'separate unit · 38% hit rate, avoided spend',
+        'dashboard.liveUpdated': 'Live · updated {seconds}s ago',
+        'dashboard.degradedCount': '{count} degraded',
+        'knowledge.subtitle': 'Browse logical KBs, selected files, selected data sources, health, and document counts.',
+        'knowledge.searchPlaceholder': 'Search display_name or knowledge_id',
+        'knowledge.density': 'Dense',
+        'knowledge.detail.edit': 'Edit',
+        'knowledge.detail.test': 'Test in Playground',
+        'knowledge.detail.ingest': 'Ingest selected files',
+        'knowledge.detail.selectedSources': 'Selected sources',
+        'knowledge.detail.sourceSubtitle': 'files + live connectors bind this KB',
+        'knowledge.detail.overviewNote': 'This KB is assembled from selected uploaded files and selected tenant-owned data sources. Local sources enter async ingest; live sources are queried directly.',
+        'knowledge.detail.metadata': 'Metadata',
+        'knowledge.detail.recentFiles': 'Recent files',
+        'knowledge.detail.kbDefaults': 'KB defaults',
+        'knowledge.detail.defaultEmbedding': 'Default embedding model',
+        'knowledge.detail.defaultEmbeddingHint': 'Used for selected file ingestion.',
+        'knowledge.detail.cacheTtl': 'Cache TTL',
+        'knowledge.detail.cacheTtlHint': 'Seconds before retrieve cache expires.',
+        'knowledge.detail.delete': 'Delete knowledge base',
+        'knowledge.detail.noSourceRegistry': 'source not in registry',
+        'knowledge.detail.noSources': 'No sources bound',
+        'knowledge.detail.noFiles': 'No files bound yet',
+        'knowledge.detail.noRecentFiles': 'No uploaded files bound to this KB',
+        'knowledge.detail.noTasks': 'No tasks yet',
+        'knowledge.detail.filesIntro': '{count} uploaded file(s) bound to {kbId}.',
+        'knowledge.detail.jobsIntro': 'Ingestion tasks for {kbId}. Click a task row to inspect its stages.',
+        'knowledge.detail.noJobsIntro': 'No ingestion tasks for {kbId} yet.',
+        'knowledge.detail.weight': 'weight {weight}',
+        'sources.subtitle': 'Tenant-owned connector registry: vector, relational, search, and graph databases plus live MCP and HTTP connectors.',
+        'sources.searchPlaceholder': 'Search source_id, kind, endpoint',
+        'sources.stat.total': 'configured tenant data sources',
+        'sources.stat.healthy': 'healthy in the last smoke check',
+        'sources.stat.action': 'need operator action: timeout or auth failure',
+        'sources.runSmoke': 'Run smoke test',
+        'sources.drawer.new': 'New data source',
+        'sources.drawer.edit': 'Edit data source',
+        'sources.connector': 'Connector',
+        'sources.kind': 'Kind',
+        'sources.displayName': 'Display name',
+        'sources.optionalLabel': 'Optional label',
+        'sources.weight': 'Weight',
+        'sources.weightHint': 'Fusion weight 0.0-1.0',
+        'sources.connection': 'Connection',
+        'sources.auth': 'Auth',
+        'sources.healthTest': 'Health test',
+        'sources.configPreview': 'Config preview',
+        'sources.runHealth': 'Run health test',
+        'sources.notRun': 'Not run yet',
+        'sources.testing': 'Testing...',
+        'sources.advanced': 'Advanced',
+        'sources.authScheme': 'Auth scheme',
+        'sources.username': 'Username',
+        'sources.secretReference': 'Secret reference',
+        'sources.connectionRefused': 'connection refused',
+        'sources.health.vector': 'collection reachable · {count}k points',
+        'sources.health.relational': 'connected · {count} tables',
+        'sources.health.search': 'cluster green · {count}M docs',
+        'sources.health.graph': 'bolt handshake ok',
+        'sources.health.live': '200 OK · {count} tools',
+        'files.subtitle': 'Upload, parse, inspect, and bind tenant files into knowledge bases.',
+        'files.searchPlaceholder': 'Search filename, status, bound KB',
+        'files.stat.total': 'files in this tenant workspace',
+        'files.stat.success': 'uploaded successfully',
+        'files.stat.pending': 'queued or failed',
+        'files.drop': 'Drop files here or choose from disk',
+        'files.accepted': 'Accepted: PDF, DOCX, PPTX, XLSX, CSV, Markdown, images. Uploaded files stay inside the logged-in tenant.',
+        'files.reprocess': 'Reprocess selected',
+        'play.subtitleTenant': 'tenant:',
+        'play.requestBuilder': 'Request Builder',
+        'play.scope': 'Scope',
+        'play.scopeSubtitle': 'Tenant and KBs',
+        'play.locked': 'locked',
+        'play.tenantLocked': 'Tenant is resolved by login and cannot be edited here:',
+        'play.addKb': 'add KB',
+        'play.emptyFanout': 'empty = fan-out-all within this tenant only',
+        'play.query': 'Query',
+        'play.options': 'Retrieval options',
+        'play.fusionMode': 'Fusion mode',
+        'play.rerank': 'Rerank',
+        'play.multiQuery': 'Multi-query',
+        'play.filters': 'Filters',
+        'play.format': 'Format',
+        'play.insertTemplate': 'Insert template',
+        'play.resolvedOk': 'Resolved filter includes the mandatory tenant partition.',
+        'play.resolvedInvalid': 'Invalid DSL.',
+        'play.unsupportedOperator': 'Unsupported operator: {operators}',
+        'play.resolvedSummary': 'Resolved request filter',
+        'play.run': 'Run retrieve',
+        'play.running': 'Running...',
+        'play.shortcut': 'Shortcut: Cmd/Ctrl + Enter',
+        'play.ready': 'Ready',
+        'play.notRun': 'not run',
+        'play.loading': 'loading',
+        'play.fanout': 'fan-out...',
+        'play.resultsCount': '{count} results',
+        'play.visual': 'Visual',
+        'play.json': 'JSON',
+        'play.emptyTitle': 'Run retrieve to preview fused results',
+        'play.emptyBody': 'The request builder now separates scope, query, options, and filters.',
+        'play.sourcesStatus': 'Sources status',
+        'play.noSourcesTitle': 'No sources queried yet',
+        'play.noSourcesBody': 'Run retrieve to see one row per knowledge_id/source pair.',
+        'play.partial': 'Partial',
+        'play.sourceDegraded': 'source degraded',
+        'play.timeoutVisible': 'Timeout remains visible so the coverage gap is not hidden.',
+        'play.rawEnvelope': 'Raw response envelope',
+        'jobs.subtitle': 'Track queued, running, succeeded, failed, and partial ingest runs.',
+        'jobs.target': 'target',
+        'jobs.stages': 'Stages',
+        'jobs.summary': 'Summary',
+        'jobs.logs': 'Logs',
+        'jobs.collapse': 'Collapse',
+        'jobs.expand': 'Expand',
+        'jobs.fetchStage': 'fetch selected files and indexed sources {state}',
+        'jobs.stageInProgress': 'in progress',
+        'jobs.stageCompleted': 'completed',
+        'jobs.provider429': 'embedding provider returned 429',
+        'jobs.pipeline': 'parse, chunk, embed, upsert pipeline',
+        'jobs.failedCount': '{count} failed',
+        'jobs.summary.fetched': 'fetched',
+        'jobs.summary.upserted': 'upserted',
+        'jobs.summary.skipped': 'skipped',
+        'jobs.summary.failed': 'failed',
+        'jobs.summary.trigger': 'trigger',
+        'settings.rateLimits': 'Rate limits',
+        'settings.cache': 'Cache',
+        'settings.defaults': 'Retrieval defaults',
+        'settings.security': 'Security',
+        'settings.rateNote': 'Redis-backed guardrails for this tenant. These cap retrieval fan-out and token-heavy steps.',
+        'settings.cacheNote': 'Tenant cache defaults for repeated retrieve requests and expensive source fan-out.',
+        'settings.defaultsNote': 'Defaults used when an API caller omits optional fields.',
+        'settings.securityNote': 'These settings make the tenant boundary visible in the control plane.',
+        'settings.tokenBudget': 'Token budget',
+        'settings.tokenBudgetHint': 'tokens/min across embedding, rerank, and extraction',
+        'settings.requestBudget': 'Request budget',
+        'settings.requestBudgetHint': 'retrieve requests/min before 429',
+        'settings.cacheTtl': 'Retrieve cache TTL',
+        'settings.seconds': 'seconds',
+        'settings.cacheScope': 'Cache scope',
+        'settings.cacheScopeHint': 'keys include tenant by construction',
+        'settings.embeddingModel': 'Embedding model',
+        'settings.embeddingModelHint': 'used for ingested files',
+        'settings.defaultTopK': 'Default top_k',
+        'settings.defaultTopKHint': 'applies to simple retrieve tier',
+        'settings.fusionMode': 'Fusion mode',
+        'settings.fusionModeHint': 'cross-source scoring policy',
+        'settings.rerankPolicy': 'Rerank policy',
+        'settings.rerankPolicyHint': 'controls rerank spend',
+        'settings.tenantResolution': 'Tenant resolution',
+        'settings.tenantResolutionHint': 'no in-app tenant switcher after login',
+        'settings.auditRetention': 'Audit retention',
+        'settings.auditRetentionHint': 'records login, source changes, and retrieve smoke tests',
+        'modal.kb.create': 'Create Knowledge Base',
+        'modal.kb.edit': 'Edit Knowledge Base',
+        'modal.identity': 'Identity',
+        'modal.displayName': 'Display name',
+        'modal.dataLocus': 'Data locus',
+        'modal.locusHint': 'ingested = files or vector stores · live = queried in place · hybrid = both',
+        'modal.embeddingModel': 'Embedding model',
+        'modal.selectFiles': 'Select files',
+        'modal.selectFilesNote': 'Choose uploaded tenant files. Parsing and embedding jobs will be created from this selection.',
+        'modal.selectSources': 'Select data sources',
+        'modal.selectSourcesNote': 'Choose tenant-owned sources. Live connectors stay live; indexed sources receive ingest jobs.',
+        'modal.ingestionPlan': 'Ingestion plan',
+        'modal.locusMismatch': 'Selection implies "{derived}" locus, but "{chosen}" is chosen. Save uses the actual selection.',
+        'modal.embedHint.required': "Embeds uploaded files and the query; must match a pre-embedded collection's vector dimensions.",
+        'modal.embedHint.liveOnly': 'Not required for live-only KBs (BM25, SQL, MCP, HTTP retrieve in place).',
+        'modal.planEmpty': 'Select files and/or data sources to see what runs on save.',
+        'modal.planIngest': 'On save: {files} file(s) + {sources} vector source(s) parsed & embedded (status: {status}). {live} live source(s) queried in place.',
+        'modal.planLive': 'On save: no ingestion. {live} live source(s) queried in place; KB ready immediately.',
+        'modal.registryPreview': 'Registry preview',
+        'modal.copyRegistry': 'Copy registry preview',
+        'table.name': 'Name',
+        'table.sources': 'Sources',
+        'table.locus': 'Locus',
+        'table.files': 'Files',
+        'table.docs': 'Docs',
+        'table.status': 'Status',
+        'table.updated': 'Updated',
+        'table.action': 'Action',
+        'table.source': 'Source',
+        'table.kind': 'Kind',
+        'table.target': 'Target',
+        'table.auth': 'Auth',
+        'table.lastCheck': 'Last check',
+        'table.file': 'File',
+        'table.type': 'Type',
+        'table.size': 'Size',
+        'table.boundKbs': 'Bound KBs',
+        'table.uploaded': 'Uploaded',
+        'table.trigger': 'Trigger',
+        'table.duration': 'Dur',
+        'table.started': 'Started',
+        'category.vector': 'Vector database',
+        'category.relational': 'Relational database',
+        'category.search': 'Search engine',
+        'category.graph': 'Graph database',
+        'category.live': 'Live connector',
+        'category.short.vector': 'vector',
+        'category.short.relational': 'relational',
+        'category.short.search': 'search',
+        'category.short.graph': 'graph',
+        'category.short.live': 'live',
+        'locus.hybrid': 'hybrid',
+        'locus.ingested': 'ingested',
+        'locus.live': 'live',
+        'locus.all': 'all',
+        'status.ok': 'ok',
+        'status.timeout': 'timeout',
+        'status.error': 'error',
+        'status.success': 'success',
+        'status.succeeded': 'succeeded',
+        'status.failure': 'failure',
+        'status.failed': 'failed',
+        'status.partial': 'partial',
+        'status.config': 'config',
+        'status.uploaded': 'uploaded',
+        'status.created': 'created',
+        'status.queued': 'queued',
+        'status.running': 'running',
+        'status.indexing': 'indexing',
+        'status.ready': 'ready',
+        'status.pending': 'pending',
+        'auth.api key': 'api key',
+        'auth.service token': 'service token',
+        'auth.bearer token': 'bearer token',
+        'auth.oauth app': 'oauth app',
+        'auth.username + password': 'username + password',
+        'auth.token': 'token',
+        'auth.none': 'none',
+        'trigger.upload': 'upload',
+        'trigger.scheduled': 'scheduled',
+        'trigger.source sync': 'source sync',
+        'toast.login.title': 'Tenant session established',
+        'toast.login.body': 'Signed in to {tenant}. Cross-tenant switching is disabled inside the console.',
+        'toast.docs.title': 'Docs link',
+        'toast.docs.body': 'Prototype only: this would open API and operator documentation.',
+        'toast.alerts.title': 'Source alerts',
+        'toast.alerts.body': 'Some data sources need operator action. Open Data Sources to review.',
+        'toast.language.title': 'Language toggled',
+        'toast.language.body': 'English chrome selected.',
+        'toast.usage.title': 'Usage window changed',
+        'toast.usage.body': 'Usage details are now showing {window}.',
+        'toast.density.title': 'Table density changed',
+        'toast.density.body': 'KB list row height toggled between default and dense.',
+        'toast.kbRemoved.title': 'Knowledge base removed',
+        'toast.kbRemoved.body': '{id} deleted from this tenant.',
+        'toast.smoke.title': 'Smoke test started',
+        'toast.smoke.body': 'All data sources are being checked inside the active tenant.',
+        'toast.sourceRemoved.title': 'Source removed',
+        'toast.sourceRemoved.body': '{id} deleted from this tenant.',
+        'toast.sourceRemoved.bound': 'Unbound from {count} knowledge base(s).',
+        'toast.kbNoSources.title': 'Knowledge base has no sources',
+        'toast.kbNoSources.body': '{ids} now have no bound sources.',
+        'toast.filesQueued.title': 'Files queued',
+        'toast.filesQueued.body': '{count} file(s) added to this tenant workspace.',
+        'toast.reprocess.title': 'Reprocess queued',
+        'toast.reprocess.body': 'Selected file parser and embedding jobs would be queued.',
+        'toast.fileDeleted.title': 'File deleted',
+        'toast.fileDeleted.body': '{id} removed from this tenant workspace.',
+        'toast.filePreview.title': 'File preview',
+        'toast.filePreview.body': '{name} · {type} · {size} · status {status}{bound}.',
+        'toast.filePreview.bound': ' · bound to {bound}',
+        'toast.preload.title': 'Preloaded query context',
+        'toast.preload.body': '{kbId} is ready in the Playground.',
+        'toast.sourceSaved.title.created': 'Source created',
+        'toast.sourceSaved.title.updated': 'Source updated',
+        'toast.sourceSaved.body': '{id} saved to this tenant.',
+        'toast.nothingIngest.title': 'Nothing to ingest',
+        'toast.nothingIngest.body': '{kbId} has no files or ingestible sources.',
+        'toast.ingestQueued.title': 'Ingest task queued',
+        'toast.ingestQueued.body': '{jobId} queued for {kbId}. Live connectors are skipped by ingest.',
+        'toast.missingKb.title': 'Missing knowledge_id',
+        'toast.missingKb.body': 'Enter a knowledge_id before saving.',
+        'toast.kbUpdated.title': 'Knowledge base updated',
+        'toast.kbUpdated.body': '{id} updated with {files} files and {sources} sources.',
+        'toast.duplicateKb.title': 'Duplicate knowledge_id',
+        'toast.duplicateKb.body': '{id} already exists in this tenant.',
+        'toast.kbReady.title': 'Knowledge base ready',
+        'toast.kbReady.body': '{id} created · live-only, no ingestion needed.',
+        'toast.dslFormatted.title': 'DSL formatted',
+        'toast.dslFormatted.body': 'Filter JSON is valid.',
+        'toast.invalidDsl.title': 'Invalid filter DSL',
+        'toast.template.title': 'Template inserted',
+        'toast.template.body': 'Updated filter DSL with a date predicate.',
+        'toast.requestReset.title': 'Request reset',
+        'toast.requestReset.body': 'Results cleared; sample request values remain visible.',
+        'toast.taskFilter.title': 'Task filter applied',
+        'toast.taskFilter.body': 'Showing {status} tasks.',
+        'toast.cancel.title': 'Cannot cancel',
+        'toast.cancel.body': 'Only queued or running jobs can be cancelled.',
+        'toast.settingsSaved.title': 'Settings saved',
+        'toast.settingsSaved.body': 'Tenant {tenant} settings updated.',
+        'toast.settingsReset.title': 'Settings reset',
+        'toast.settingsReset.body': 'Fields returned to tenant defaults.',
+        'activity.ingestComplete': 'ingest completed for kb_hr_policies',
+        'activity.uploadedReady': 'benefits_2026.pdf uploaded and ready for KB binding',
+        'activity.graphTimeout': 'graph source timed out during retrieval smoke',
+        'activity.ratePolicy': 'connector rate policy changed from 300 to 240 rpm',
+        'activity.collectionRegistered': 'multimodal collection registered from 48 image assets',
+        'activity.newFileQueued': 'new file uploaded and queued for binding',
+        'activity.latencySpike': 'graph source latency spike during smoke',
+        'activity.cacheUpdated': 'connector cache ttl updated to 3600s'
+      },
+      zh: {
+        'app.tagline': '检索平面',
+        'app.lockTitle': '租户由登录会话确定',
+        'aria.primaryNavigation': '主导航',
+        'aria.breadcrumb': '面包屑',
+        'aria.language': '语言',
+        'aria.notifications': '通知',
+        'aria.dismiss': '关闭通知',
+        'aria.chart.tokenSpend': '按时间桶统计的 token 消耗（embedding + rerank）',
+        'aria.kbTable': '知识库',
+        'aria.sourceTable': '数据源',
+        'aria.fileTable': '文件',
+        'aria.jobsTable': '任务监控',
+        'aria.resultView': '结果视图',
+        'aria.resolvedFilter': '注入后的过滤条件预览',
+        'aria.closeKbModal': '关闭新建知识库弹窗',
+        'aria.closeJsonDrawer': '关闭原始 JSON 抽屉',
+        'aria.closeSourceDrawer': '关闭数据源抽屉',
+        'aria.rawJson': '原始 JSON',
+        'aria.toggleRerank': '切换重排序',
+        'aria.toggleMultiQuery': '切换多查询扩展',
+        'aria.filterTasks': '按状态筛选任务',
+        'nav.dashboard': '仪表盘',
+        'nav.knowledge': '知识库',
+        'nav.sources': '数据源',
+        'nav.files': '文件',
+        'nav.jobs': '任务监控',
+        'nav.playground': '检索调试台',
+        'nav.settings': '设置',
+        'nav.docs': '文档',
+        'nav.collapse': '收起',
+        'login.tagline': '只读检索知识织网',
+        'login.title': '操作员登录',
+        'login.subtitle': '操作员先完成认证；之后每个知识库、文件、数据源、任务和检索请求都会锁定到所选工作空间。',
+        'login.email': '邮箱',
+        'login.password': '密码',
+        'login.workspace': '工作空间',
+        'login.enter': '进入控制台',
+        'common.logout': '退出',
+        'common.newKb': '新建',
+        'common.newKnowledgeBase': '新建知识库',
+        'common.newSource': '新建数据源',
+        'common.uploadFile': '上传文件',
+        'common.chooseFiles': '选择文件',
+        'common.startIngest': '启动导入',
+        'common.save': '保存',
+        'common.saveKb': '保存知识库',
+        'common.saveSource': '保存数据源',
+        'common.cancel': '取消',
+        'common.reset': '重置',
+        'common.edit': '编辑',
+        'common.delete': '删除',
+        'common.preview': '预览',
+        'common.viewDetails': '查看详情',
+        'common.manage': '管理',
+        'common.retry': '重试',
+        'common.cannotCancel': '无法取消',
+        'common.copied': '已复制',
+        'common.copiedClipboard': '已复制到剪贴板。',
+        'common.copyResponse': '复制响应',
+        'common.registryCopied': '注册预览已复制',
+        'common.responseCopied': '响应已复制',
+        'common.chunkCopied': 'chunk_id 已复制',
+        'common.prev': '上一页',
+        'common.next': '下一页',
+        'common.all': '全部',
+        'common.allTypes': '全部类型',
+        'common.allStatuses': '全部状态',
+        'common.none': '无',
+        'common.unknown': '未知',
+        'common.notAvailable': '无',
+        'common.openFile': '打开文件',
+        'common.remove': '移除',
+        'dashboard.subtitle': '查看租户范围内的集群健康、数据源状态、预算使用和近期控制平面活动。',
+        'dashboard.kpi.kb': '知识库总数',
+        'dashboard.kpi.files': '文件总数',
+        'dashboard.kpi.degraded': '异常数据源',
+        'dashboard.kpi.budget': '今日预算使用',
+        'dashboard.trend.kb': '本周新增 3 个',
+        'dashboard.trend.files': '租户内文件工作区',
+        'dashboard.trend.degraded': '需要操作员处理',
+        'dashboard.trend.budget': '1.2M tokens / 1.7M 上限',
+        'dashboard.recentActivity': '最近活动',
+        'dashboard.sourceHealth': '数据源健康',
+        'dashboard.usage': '用量洞察',
+        'dashboard.usageDefinition': '用量表示租户范围内检索平面的消耗。Token 消耗（embedding + rerank）可叠加并放在同一图表；实时连接器调用（请求次数）和缓存节省（避免成本）使用不同单位，因此作为独立指标展示。',
+        'dashboard.legend.embedding': 'embedding tokens',
+        'dashboard.legend.rerank': 'rerank tokens',
+        'dashboard.chartNote': '图表只展示可叠加的 token 消耗（embedding + rerank 共用一个单位）。实时调用和缓存节省使用不同单位，作为下方独立指标展示。',
+        'dashboard.metric.guardrail': '已在设置中配置 token 护栏。当前峰值为 <span class="mono">43.2k/min</span>。',
+        'dashboard.metric.latency': 'fan-out、融合和可选重排序后的 p95 检索延迟。',
+        'dashboard.metric.cost': '预计每日检索平面成本；缓存约避免 <span class="mono">$31.70</span>。',
+        'dashboard.breakdown.embedding': 'Embedding tokens · 已入图',
+        'dashboard.breakdown.embeddingSub': '文件解析和重建索引 token',
+        'dashboard.breakdown.rerank': 'Rerank tokens · 已入图',
+        'dashboard.breakdown.rerankSub': '<span class="mono">cohere-rerank-3</span> tokens',
+        'dashboard.breakdown.live': '实时连接器调用',
+        'dashboard.breakdown.liveSub': '独立单位 · HTTP/MCP/OpenAPI 请求',
+        'dashboard.breakdown.cache': '缓存节省',
+        'dashboard.breakdown.cacheSub': '独立单位 · 38% 命中率，避免支出',
+        'dashboard.liveUpdated': '实时 · {seconds}秒前更新',
+        'dashboard.degradedCount': '{count} 个异常',
+        'knowledge.subtitle': '浏览逻辑知识库、已选文件、已选数据源、健康状态和文档数量。',
+        'knowledge.searchPlaceholder': '搜索 display_name 或 knowledge_id',
+        'knowledge.density': '紧凑',
+        'knowledge.detail.edit': '编辑',
+        'knowledge.detail.test': '在调试台测试',
+        'knowledge.detail.ingest': '导入所选文件',
+        'knowledge.detail.selectedSources': '已选数据源',
+        'knowledge.detail.sourceSubtitle': '文件 + 实时连接器绑定此知识库',
+        'knowledge.detail.overviewNote': '此知识库由已上传文件和租户自有数据源组装而成。本地数据源异步导入；实时数据源直接查询。',
+        'knowledge.detail.metadata': '元数据',
+        'knowledge.detail.recentFiles': '最近文件',
+        'knowledge.detail.kbDefaults': '知识库默认项',
+        'knowledge.detail.defaultEmbedding': '默认嵌入模型',
+        'knowledge.detail.defaultEmbeddingHint': '用于所选文件导入。',
+        'knowledge.detail.cacheTtl': '缓存 TTL',
+        'knowledge.detail.cacheTtlHint': '检索缓存过期前的秒数。',
+        'knowledge.detail.delete': '删除知识库',
+        'knowledge.detail.noSourceRegistry': '数据源不存在',
+        'knowledge.detail.noSources': '暂无数据源',
+        'knowledge.detail.noFiles': '暂无文件',
+        'knowledge.detail.noRecentFiles': '此知识库暂无已上传文件',
+        'knowledge.detail.noTasks': '暂无任务',
+        'knowledge.detail.filesIntro': '{count} 个已上传文件绑定到 {kbId}。',
+        'knowledge.detail.jobsIntro': '{kbId} 的导入任务。点击任意任务行查看阶段。',
+        'knowledge.detail.noJobsIntro': '{kbId} 暂无导入任务。',
+        'knowledge.detail.weight': '权重 {weight}',
+        'sources.subtitle': '租户自有连接器注册表：向量、关系型、搜索、图数据库，以及实时 MCP 和 HTTP 连接器。',
+        'sources.searchPlaceholder': '搜索 source_id、类型或端点',
+        'sources.stat.total': '个已配置租户数据源',
+        'sources.stat.healthy': '个最近烟测健康',
+        'sources.stat.action': '个需要处理：超时或鉴权失败',
+        'sources.runSmoke': '运行烟测',
+        'sources.drawer.new': '新建数据源',
+        'sources.drawer.edit': '编辑数据源',
+        'sources.connector': '连接器',
+        'sources.kind': '类型',
+        'sources.displayName': '显示名称',
+        'sources.optionalLabel': '可选名称',
+        'sources.weight': '权重',
+        'sources.weightHint': '融合权重 0.0-1.0',
+        'sources.connection': '连接配置',
+        'sources.auth': '鉴权',
+        'sources.healthTest': '健康检测',
+        'sources.configPreview': '配置预览',
+        'sources.runHealth': '运行检测',
+        'sources.notRun': '尚未检测',
+        'sources.testing': '检测中...',
+        'sources.advanced': '高级',
+        'sources.authScheme': '鉴权方式',
+        'sources.username': '用户名',
+        'sources.secretReference': '密钥引用',
+        'sources.connectionRefused': '连接被拒绝',
+        'sources.health.vector': '集合可达 · {count}k points',
+        'sources.health.relational': '已连接 · {count} 张表',
+        'sources.health.search': '集群绿色 · {count}M 文档',
+        'sources.health.graph': 'bolt 握手正常',
+        'sources.health.live': '200 OK · {count} 个工具',
+        'files.subtitle': '上传、解析、检查并将租户文件绑定到知识库。',
+        'files.searchPlaceholder': '搜索文件名、状态或绑定知识库',
+        'files.stat.total': '个租户工作区文件',
+        'files.stat.success': '个上传成功',
+        'files.stat.pending': '个排队或失败',
+        'files.drop': '拖拽或选择文件',
+        'files.accepted': '支持：PDF、DOCX、PPTX、XLSX、CSV、Markdown、图片。上传文件会保留在已登录租户内。',
+        'files.reprocess': '重新处理所选文件',
+        'play.subtitleTenant': '租户：',
+        'play.requestBuilder': '请求构造',
+        'play.scope': '范围',
+        'play.scopeSubtitle': '租户与知识库',
+        'play.locked': '已锁定',
+        'play.tenantLocked': '租户由登录决定，此处不可编辑：',
+        'play.addKb': '添加知识库',
+        'play.emptyFanout': '空 = 在此租户内 fan-out-all',
+        'play.query': '查询',
+        'play.options': '检索参数',
+        'play.fusionMode': '融合模式',
+        'play.rerank': '重排序',
+        'play.multiQuery': '多查询扩展',
+        'play.filters': '过滤条件',
+        'play.format': '格式化',
+        'play.insertTemplate': '插入模板',
+        'play.resolvedOk': 'Resolved filter 已注入强制 tenant 分区。',
+        'play.resolvedInvalid': 'DSL 无效。',
+        'play.unsupportedOperator': '不支持的操作符：{operators}',
+        'play.resolvedSummary': '注入后的过滤条件',
+        'play.run': '运行检索',
+        'play.running': '运行中...',
+        'play.shortcut': '快捷键：Cmd/Ctrl + Enter',
+        'play.ready': '就绪',
+        'play.notRun': '未运行',
+        'play.loading': '加载中',
+        'play.fanout': 'fan-out 中...',
+        'play.resultsCount': '{count} 条结果',
+        'play.visual': '可视化',
+        'play.json': 'JSON',
+        'play.emptyTitle': '运行检索以预览融合结果',
+        'play.emptyBody': '请求构造器已拆分范围、查询、参数和过滤条件。',
+        'play.sourcesStatus': '数据源状态',
+        'play.noSourcesTitle': '尚未查询数据源',
+        'play.noSourcesBody': '运行检索后可查看每个 knowledge_id/source 组合的一行状态。',
+        'play.partial': '部分结果',
+        'play.sourceDegraded': '数据源异常',
+        'play.timeoutVisible': '超时会保持可见，因此不会隐藏覆盖缺口。',
+        'play.rawEnvelope': '原始响应信封',
+        'jobs.subtitle': '跟踪排队、运行中、成功、失败和部分完成的导入任务。',
+        'jobs.target': '目标',
+        'jobs.stages': '阶段',
+        'jobs.summary': '汇总',
+        'jobs.logs': '日志',
+        'jobs.collapse': '收起',
+        'jobs.expand': '展开',
+        'jobs.fetchStage': '抓取所选文件和可索引数据源{state}',
+        'jobs.stageInProgress': '进行中',
+        'jobs.stageCompleted': '已完成',
+        'jobs.provider429': '嵌入服务返回 429',
+        'jobs.pipeline': '解析、切块、嵌入、写入流水线',
+        'jobs.failedCount': '{count} 个失败',
+        'jobs.summary.fetched': '已抓取',
+        'jobs.summary.upserted': '已写入',
+        'jobs.summary.skipped': '已跳过',
+        'jobs.summary.failed': '失败',
+        'jobs.summary.trigger': '触发方式',
+        'settings.rateLimits': '速率限制',
+        'settings.cache': '缓存',
+        'settings.defaults': '默认检索',
+        'settings.security': '安全',
+        'settings.rateNote': '此租户的 Redis 护栏，用于限制检索 fan-out 和高 token 步骤。',
+        'settings.cacheNote': '重复检索请求和昂贵数据源 fan-out 的租户缓存默认项。',
+        'settings.defaultsNote': 'API 调用方省略可选字段时使用的默认值。',
+        'settings.securityNote': '这些设置让控制平面中的租户边界保持可见。',
+        'settings.tokenBudget': 'Token 预算',
+        'settings.tokenBudgetHint': 'embedding、rerank 和抽取的 tokens/min',
+        'settings.requestBudget': '请求预算',
+        'settings.requestBudgetHint': '触发 429 前的 retrieve requests/min',
+        'settings.cacheTtl': '检索缓存 TTL',
+        'settings.seconds': '秒',
+        'settings.cacheScope': '缓存范围',
+        'settings.cacheScopeHint': 'key 按设计包含 tenant',
+        'settings.embeddingModel': '嵌入模型',
+        'settings.embeddingModelHint': '用于已导入文件',
+        'settings.defaultTopK': '默认 top_k',
+        'settings.defaultTopKHint': '应用于简单检索层',
+        'settings.fusionMode': '融合模式',
+        'settings.fusionModeHint': '跨源评分策略',
+        'settings.rerankPolicy': '重排序策略',
+        'settings.rerankPolicyHint': '控制 rerank 消耗',
+        'settings.tenantResolution': '租户解析',
+        'settings.tenantResolutionHint': '登录后不提供应用内租户切换',
+        'settings.auditRetention': '审计保留',
+        'settings.auditRetentionHint': '记录登录、数据源变更和检索烟测',
+        'modal.kb.create': '新建知识库',
+        'modal.kb.edit': '编辑知识库',
+        'modal.identity': '标识',
+        'modal.displayName': '显示名称',
+        'modal.dataLocus': '数据形态',
+        'modal.locusHint': 'ingested = 文件或向量库 · live = 实时查询 · hybrid = 两者',
+        'modal.embeddingModel': '嵌入模型',
+        'modal.selectFiles': '选择文件',
+        'modal.selectFilesNote': '选择已上传的租户文件。解析和嵌入任务会基于此选择创建。',
+        'modal.selectSources': '选择数据源',
+        'modal.selectSourcesNote': '选择租户自有数据源。实时连接器保持实时；可索引数据源会收到导入任务。',
+        'modal.ingestionPlan': '导入计划',
+        'modal.locusMismatch': '所选内容对应“{derived}”位面，但当前选择为“{chosen}”。保存时以实际选择为准。',
+        'modal.embedHint.required': '用于嵌入上传文件与查询；需与已嵌入集合的向量维度一致。',
+        'modal.embedHint.liveOnly': '实时知识库无需嵌入模型（BM25、SQL、MCP、HTTP 直接检索）。',
+        'modal.planEmpty': '请选择文件和/或数据源，以查看保存后将执行的操作。',
+        'modal.planIngest': '保存后：{files} 个文件 + {sources} 个向量数据源将被解析并嵌入（状态：{status}）。{live} 个实时数据源直接查询。',
+        'modal.planLive': '保存后：无需导入。{live} 个实时数据源直接查询；知识库立即就绪。',
+        'modal.registryPreview': '注册预览',
+        'modal.copyRegistry': '复制注册预览',
+        'table.name': '名称',
+        'table.sources': '数据源',
+        'table.locus': '位面',
+        'table.files': '文件',
+        'table.docs': '文档',
+        'table.status': '状态',
+        'table.updated': '更新于',
+        'table.action': '操作',
+        'table.source': '数据源',
+        'table.kind': '类型',
+        'table.target': '目标',
+        'table.auth': '鉴权',
+        'table.lastCheck': '最近检测',
+        'table.file': '文件',
+        'table.type': '类型',
+        'table.size': '大小',
+        'table.boundKbs': '绑定知识库',
+        'table.uploaded': '上传于',
+        'table.trigger': '触发',
+        'table.duration': '耗时',
+        'table.started': '开始于',
+        'category.vector': '向量数据库',
+        'category.relational': '关系型数据库',
+        'category.search': '搜索引擎',
+        'category.graph': '图数据库',
+        'category.live': '实时连接器',
+        'category.short.vector': '向量',
+        'category.short.relational': '关系型',
+        'category.short.search': '搜索',
+        'category.short.graph': '图',
+        'category.short.live': '实时',
+        'locus.hybrid': '混合',
+        'locus.ingested': '已导入',
+        'locus.live': '实时',
+        'locus.all': '全部',
+        'status.ok': '正常',
+        'status.timeout': '超时',
+        'status.error': '错误',
+        'status.success': '成功',
+        'status.succeeded': '成功',
+        'status.failure': '失败',
+        'status.failed': '失败',
+        'status.partial': '部分完成',
+        'status.config': '配置',
+        'status.uploaded': '已上传',
+        'status.created': '已创建',
+        'status.queued': '排队中',
+        'status.running': '运行中',
+        'status.indexing': '索引中',
+        'status.ready': '就绪',
+        'status.pending': '等待中',
+        'auth.api key': 'API 密钥',
+        'auth.service token': '服务令牌',
+        'auth.bearer token': 'Bearer 令牌',
+        'auth.oauth app': 'OAuth 应用',
+        'auth.username + password': '用户名 + 密码',
+        'auth.token': '令牌',
+        'auth.none': '无鉴权',
+        'trigger.upload': '上传',
+        'trigger.scheduled': '定时',
+        'trigger.source sync': '数据源同步',
+        'toast.login.title': '租户会话已建立',
+        'toast.login.body': '已登录到 {tenant}。控制台内禁用跨租户切换。',
+        'toast.docs.title': '文档链接',
+        'toast.docs.body': '原型提示：这里会打开 API 与操作员文档。',
+        'toast.alerts.title': '数据源告警',
+        'toast.alerts.body': '部分数据源需要操作员处理。请打开数据源页面查看。',
+        'toast.language.title': '语言已切换',
+        'toast.language.body': '已选择中文界面。',
+        'toast.usage.title': '用量窗口已切换',
+        'toast.usage.body': '当前显示 {window} 的用量详情。',
+        'toast.density.title': '表格密度已切换',
+        'toast.density.body': '知识库列表行高已在默认和紧凑之间切换。',
+        'toast.kbRemoved.title': '知识库已删除',
+        'toast.kbRemoved.body': '{id} 已从此租户删除。',
+        'toast.smoke.title': '烟测已启动',
+        'toast.smoke.body': '正在当前租户内检测所有数据源。',
+        'toast.sourceRemoved.title': '数据源已删除',
+        'toast.sourceRemoved.body': '{id} 已从此租户删除。',
+        'toast.sourceRemoved.bound': '已从 {count} 个知识库解绑。',
+        'toast.kbNoSources.title': '知识库没有数据源',
+        'toast.kbNoSources.body': '{ids} 现在没有绑定数据源。',
+        'toast.filesQueued.title': '文件已排队',
+        'toast.filesQueued.body': '{count} 个文件已添加到此租户工作区。',
+        'toast.reprocess.title': '重新处理已排队',
+        'toast.reprocess.body': '将排队所选文件的解析和嵌入任务。',
+        'toast.fileDeleted.title': '文件已删除',
+        'toast.fileDeleted.body': '{id} 已从此租户工作区移除。',
+        'toast.filePreview.title': '文件预览',
+        'toast.filePreview.body': '{name} · {type} · {size} · 状态 {status}{bound}。',
+        'toast.filePreview.bound': ' · 绑定到 {bound}',
+        'toast.preload.title': '查询上下文已预载',
+        'toast.preload.body': '{kbId} 已在检索调试台准备就绪。',
+        'toast.sourceSaved.title.created': '数据源已创建',
+        'toast.sourceSaved.title.updated': '数据源已更新',
+        'toast.sourceSaved.body': '{id} 已保存到此租户。',
+        'toast.nothingIngest.title': '没有可导入内容',
+        'toast.nothingIngest.body': '{kbId} 没有文件或可导入数据源。',
+        'toast.ingestQueued.title': '导入任务已入队',
+        'toast.ingestQueued.body': '{jobId} 已为 {kbId} 入队。实时连接器会跳过导入。',
+        'toast.missingKb.title': '缺少 knowledge_id',
+        'toast.missingKb.body': '保存前请填写 knowledge_id。',
+        'toast.kbUpdated.title': '知识库已更新',
+        'toast.kbUpdated.body': '{id} 已更新：{files} 个文件、{sources} 个数据源。',
+        'toast.duplicateKb.title': 'knowledge_id 重复',
+        'toast.duplicateKb.body': '{id} 已存在于当前租户。',
+        'toast.kbReady.title': '知识库已就绪',
+        'toast.kbReady.body': '{id} 已创建 · 仅实时数据源，无需导入。',
+        'toast.dslFormatted.title': 'DSL 已格式化',
+        'toast.dslFormatted.body': '过滤 JSON 有效。',
+        'toast.invalidDsl.title': '过滤 DSL 无效',
+        'toast.template.title': '模板已插入',
+        'toast.template.body': '已用日期条件更新过滤 DSL。',
+        'toast.requestReset.title': '请求已重置',
+        'toast.requestReset.body': '结果已清空；示例请求值仍保留。',
+        'toast.taskFilter.title': '任务筛选已应用',
+        'toast.taskFilter.body': '当前显示{status}任务。',
+        'toast.cancel.title': '无法取消',
+        'toast.cancel.body': '只有排队或运行中的任务可以取消。',
+        'toast.settingsSaved.title': '设置已保存',
+        'toast.settingsSaved.body': '租户 {tenant} 设置已更新。',
+        'toast.settingsReset.title': '设置已重置',
+        'toast.settingsReset.body': '字段已恢复为租户默认值。',
+        'activity.ingestComplete': 'kb_hr_policies 导入完成',
+        'activity.uploadedReady': 'benefits_2026.pdf 已上传，可绑定到知识库',
+        'activity.graphTimeout': '图数据源在检索烟测中超时',
+        'activity.ratePolicy': '连接器限速策略从 300 rpm 调整为 240 rpm',
+        'activity.collectionRegistered': '已从 48 个图片资产注册多模态集合',
+        'activity.newFileQueued': '新文件已上传并排队等待绑定',
+        'activity.latencySpike': '图数据源在烟测中出现延迟尖峰',
+        'activity.cacheUpdated': '连接器缓存 TTL 已更新为 3600s'
+      }
+    };
+
+    const STATIC_TEXT_RULES = [
+      ['.login-brand .muted', 'login.tagline'], ['#loginScreen h2', 'login.title'], ['#loginScreen .subtle', 'login.subtitle'], ['label[for="loginEmail"]', 'login.email'], ['label[for="loginPassword"]', 'login.password'], ['label[for="loginWorkspace"]', 'login.workspace'],
+      ['.brand-text span', 'app.tagline'], ['button[data-page="dashboard"] span', 'nav.dashboard'], ['button[data-page="knowledge"] span', 'nav.knowledge'], ['button[data-page="sources"] span', 'nav.sources'], ['button[data-page="files"] span', 'nav.files'], ['button[data-page="jobs"] span', 'nav.jobs'], ['button[data-page="playground"] span', 'nav.playground'], ['button[data-page="settings"] span', 'nav.settings'], ['#docsButton span', 'nav.docs'], ['#collapseButton span', 'nav.collapse'], ['#logoutButton', 'common.logout'], ['button[data-open-modal="kb"]', 'common.newKnowledgeBase'],
+      ['section[data-page="dashboard"] h1', 'nav.dashboard'], ['section[data-page="dashboard"] .header-subtitle', 'dashboard.subtitle'], ['#kpiKbCount ~ .kpi-trend', 'dashboard.trend.kb'], ['#kpiFileCount ~ .kpi-trend', 'dashboard.trend.files'], ['#kpiDegradedSources ~ .kpi-trend', 'dashboard.trend.degraded'], ['section[data-page="dashboard"] .kpi-card:nth-child(4) .kpi-trend', 'dashboard.trend.budget'], ['section[data-page="dashboard"] .kpi-card:nth-child(1) .kpi-label', 'dashboard.kpi.kb'], ['section[data-page="dashboard"] .kpi-card:nth-child(2) .kpi-label', 'dashboard.kpi.files'], ['section[data-page="dashboard"] .kpi-card:nth-child(3) .kpi-label', 'dashboard.kpi.degraded'], ['section[data-page="dashboard"] .kpi-card:nth-child(4) .kpi-label', 'dashboard.kpi.budget'], ['#activityRows', null],
+      ['section[data-page="dashboard"] .grid.split .surface:nth-child(1) .surface-title', 'dashboard.recentActivity'], ['section[data-page="dashboard"] .grid.split .surface:nth-child(2) .surface-title', 'dashboard.sourceHealth'], ['section[data-page="dashboard"] > section.surface > .surface-header .surface-title', 'dashboard.usage'], ['.usage-definition', 'dashboard.usageDefinition'], ['.legend span:nth-child(1)', 'dashboard.legend.embedding'], ['.legend span:nth-child(2)', 'dashboard.legend.rerank'], ['.usage-layout .section-note', 'dashboard.chartNote'], ['.breakdown-card:nth-child(1) > span:first-child', 'dashboard.breakdown.embedding'], ['.breakdown-card:nth-child(1) > span:last-child', 'dashboard.breakdown.embeddingSub'], ['.breakdown-card:nth-child(2) > span:first-child', 'dashboard.breakdown.rerank'], ['.breakdown-card:nth-child(3) > span:first-child', 'dashboard.breakdown.live'], ['.breakdown-card:nth-child(3) > span:last-child', 'dashboard.breakdown.liveSub'], ['.breakdown-card:nth-child(4) > span:first-child', 'dashboard.breakdown.cache'], ['.breakdown-card:nth-child(4) > span:last-child', 'dashboard.breakdown.cacheSub'],
+      ['section[data-page="knowledge"] h1', 'nav.knowledge'], ['section[data-page="knowledge"] .header-subtitle', 'knowledge.subtitle'], ['[data-filter="all"]', 'locus.all'], ['[data-filter="hybrid"]', 'locus.hybrid'], ['[data-filter="ingested"]', 'locus.ingested'], ['[data-filter="live"]', 'locus.live'], ['#densityToggle', 'knowledge.density'],
+      ['#editKbButton', 'knowledge.detail.edit'], ['#testInPlayground', 'knowledge.detail.test'], ['#ingestButton', 'knowledge.detail.ingest'], ['[data-page="detail"] .surface-title:nth-of-type(1)', 'knowledge.detail.selectedSources'], ['[data-page="detail"] [data-panel="overview"] section .surface-title', 'knowledge.detail.selectedSources'], ['[data-page="detail"] [data-panel="overview"] section .muted', 'knowledge.detail.sourceSubtitle'], ['[data-page="detail"] [data-panel="overview"] .inline-note', 'knowledge.detail.overviewNote'], ['[data-page="detail"] aside .surface-header:nth-of-type(1) .surface-title', 'knowledge.detail.metadata'], ['[data-page="detail"] aside .surface-header:nth-of-type(2) .surface-title', 'knowledge.detail.recentFiles'], ['[data-page="detail"] [data-panel="kbsettings"] h2', 'knowledge.detail.kbDefaults'], ['label[for="kbDefaultEmbedding"]', 'knowledge.detail.defaultEmbedding'], ['#kbDefaultEmbedding + span', 'knowledge.detail.defaultEmbeddingHint'], ['label[for="kbCacheTtl"]', 'knowledge.detail.cacheTtl'], ['#kbCacheTtl + span', 'knowledge.detail.cacheTtlHint'], ['#deleteKb', 'knowledge.detail.delete'],
+      ['section[data-page="sources"] h1', 'nav.sources'], ['section[data-page="sources"] .header-subtitle', 'sources.subtitle'], ['#sourceStatTotal + span', 'sources.stat.total'], ['#sourceStatHealthy + span', 'sources.stat.healthy'], ['#sourceStatAction + span', 'sources.stat.action'], ['#newSource', 'common.newSource'], ['#testSources', 'sources.runSmoke'],
+      ['section[data-page="files"] h1', 'nav.files'], ['section[data-page="files"] .header-subtitle', 'files.subtitle'], ['#fileStatTotal + span', 'files.stat.total'], ['#fileStatSuccess + span', 'files.stat.success'], ['#fileStatPending + span', 'files.stat.pending'], ['#uploadFileButton', 'common.uploadFile'], ['#uploadZone strong', 'files.drop'], ['#uploadZone .section-note', 'files.accepted'], ['#chooseFiles', 'common.chooseFiles'], ['#reprocessFiles', 'files.reprocess'],
+      ['section[data-page="playground"] h1', 'nav.playground'], ['[data-tenant-prefix]', 'play.subtitleTenant'], ['.request .pane-header strong', 'play.requestBuilder'], ['.request-section:nth-child(1) .request-section-title > span:first-child', 'play.scope'], ['.request-section:nth-child(1) .mono-chip', 'play.locked'], ['.request-section:nth-child(1) .inline-note', 'play.tenantLocked'], ['#addKbChip', 'play.addKb'], ['.request-section:nth-child(1) .muted', 'play.emptyFanout'], ['.request-section:nth-child(2) .request-section-title', 'play.query'], ['.request-section:nth-child(3) .request-section-title', 'play.options'], ['#rerankLabel', 'play.rerank'], ['#multiQueryLabel', 'play.multiQuery'], ['label[for="fusionMode"].sr-only', 'play.fusionMode'], ['#formatDsl', 'play.format'], ['#insertTemplate', 'play.insertTemplate'], ['.resolved-panel summary', 'play.resolvedSummary'], ['.request .pane-body > .muted', 'play.shortcut'], ['#resultToggle [data-mode="visual"]', 'play.visual'], ['#resultToggle [data-mode="json"]', 'play.json'], ['#resultEmpty strong', 'play.emptyTitle'], ['#resultEmpty span', 'play.emptyBody'], ['.diagnostics .pane-header strong', 'play.sourcesStatus'],
+      ['section[data-page="jobs"] h1', 'nav.jobs'], ['section[data-page="jobs"] .header-subtitle', 'jobs.subtitle'], ['#startJob', 'common.startIngest'], ['#retryJob', 'common.retry'], ['#cancelJob', 'common.cancel'], ['[data-page="jobDetail"] .surface:nth-of-type(1) .surface-title', 'jobs.stages'], ['[data-page="jobDetail"] aside.surface .surface-title', 'jobs.summary'], ['[data-job-target-label]', 'jobs.target'], ['#jobSummaryList', null], ['[data-page="jobDetail"] .grid + .surface .surface-title', 'jobs.logs'], ['#toggleLogs', 'jobs.collapse'],
+      ['section[data-page="settings"] h1', 'nav.settings'], ['#saveSettings', 'common.save'], ['.settings-nav [data-settings-target="rateLimits"]', 'settings.rateLimits'], ['.settings-nav [data-settings-target="cache"]', 'settings.cache'], ['.settings-nav [data-settings-target="defaults"]', 'settings.defaults'], ['.settings-nav [data-settings-target="security"]', 'settings.security'], ['#rateLimits h2', 'settings.rateLimits'], ['#rateLimits .section-note', 'settings.rateNote'], ['label[for="tokenBudget"]', 'settings.tokenBudget'], ['#tokenBudget + span', 'settings.tokenBudgetHint'], ['label[for="requestBudget"]', 'settings.requestBudget'], ['#requestBudget + span', 'settings.requestBudgetHint'], ['#cache h2', 'settings.cache'], ['#cache .section-note', 'settings.cacheNote'], ['label[for="settingsCacheTtl"]', 'settings.cacheTtl'], ['#settingsCacheTtl + span', 'settings.seconds'], ['label[for="cacheScope"]', 'settings.cacheScope'], ['#cacheScope + span', 'settings.cacheScopeHint'], ['#defaults h2', 'settings.defaults'], ['#defaults .section-note', 'settings.defaultsNote'], ['label[for="settingsEmbeddingModel"]', 'settings.embeddingModel'], ['#settingsEmbeddingModel + span', 'settings.embeddingModelHint'], ['label[for="defaultTopK"]', 'settings.defaultTopK'], ['#defaultTopK + span', 'settings.defaultTopKHint'], ['label[for="defaultFusion"]', 'settings.fusionMode'], ['#defaultFusion + span', 'settings.fusionModeHint'], ['label[for="defaultRerank"]', 'settings.rerankPolicy'], ['#defaultRerank + span', 'settings.rerankPolicyHint'], ['#security h2', 'settings.security'], ['#security .section-note', 'settings.securityNote'], ['label[for="tenantMode"]', 'settings.tenantResolution'], ['#tenantMode + span', 'settings.tenantResolutionHint'], ['label[for="auditRetention"]', 'settings.auditRetention'], ['#auditRetention + span', 'settings.auditRetentionHint'], ['#resetSettings', 'common.reset'], ['#saveSettingsBottom', 'common.save'],
+      ['#kbForm h3:nth-of-type(1)', 'modal.identity'], ['label[for="displayName"]', 'modal.displayName'], ['label[for="dataLocus"]', 'modal.dataLocus'], ['label[for="embedModel"]', 'modal.embeddingModel'], ['#kbForm .form-section:nth-child(1) .field-hint:first-of-type', 'modal.locusHint'], ['#kbForm .form-section:nth-child(2) h3', 'modal.selectFiles'], ['#kbForm .form-section:nth-child(2) .section-note', 'modal.selectFilesNote'], ['#kbForm .form-section:nth-child(3) h3', 'modal.selectSources'], ['#kbForm .form-section:nth-child(3) .section-note', 'modal.selectSourcesNote'], ['#kbForm .form-section:nth-child(4) h3', 'modal.ingestionPlan'], ['#kbModal .preview-rail .surface-title', 'modal.registryPreview'], ['#kbModal .modal-footer [data-close-modal]', 'common.cancel'], ['#kbModal button[type="submit"]', 'common.saveKb'],
+      ['#jsonDrawer .drawer-header strong', 'play.rawEnvelope'], ['#sourceForm .form-section:nth-child(1) h3', 'sources.connector'], ['label[for="srcKind"]', 'sources.kind'], ['label[for="srcName"]', 'sources.displayName'], ['label[for="srcWeight"]', 'sources.weight'], ['#srcWeight + .field-hint', 'sources.weightHint'], ['#sourceForm .form-section:nth-child(2) h3', 'sources.connection'], ['#sourceForm .form-section:nth-child(3) h3', 'sources.auth'], ['#sourceForm .form-section:nth-child(4) h3', 'sources.healthTest'], ['#runHealthTest', 'sources.runHealth'], ['#sourceForm .form-section:nth-child(5) h3', 'sources.configPreview'], ['#sourceForm [data-close-source]', 'common.cancel'], ['#sourceForm button[type="submit"]', 'common.saveSource']
+    ];
+
+    const STATIC_HTML_RULES = [
+      ['.usage-metric:nth-child(1) span', 'dashboard.metric.guardrail'],
+      ['.usage-metric:nth-child(2) span', 'dashboard.metric.latency'],
+      ['.usage-metric:nth-child(3) span', 'dashboard.metric.cost'],
+      ['.breakdown-card:nth-child(2) > span:last-child', 'dashboard.breakdown.rerankSub']
+    ];
+
+    const STATIC_ATTR_RULES = [
+      ['#primarySidebar', 'aria-label', 'aria.primaryNavigation'], ['#breadcrumb', 'aria-label', 'aria.breadcrumb'], ['#languageToggle', 'aria-label', 'aria.language'], ['#notifyButton', 'title', 'aria.notifications'], ['.tenant-lock', 'title', 'app.lockTitle'],
+      ['button[data-page="dashboard"]', 'title', 'nav.dashboard'], ['button[data-page="knowledge"]', 'title', 'nav.knowledge'], ['button[data-page="sources"]', 'title', 'nav.sources'], ['button[data-page="files"]', 'title', 'nav.files'], ['button[data-page="jobs"]', 'title', 'nav.jobs'], ['button[data-page="playground"]', 'title', 'nav.playground'], ['button[data-page="settings"]', 'title', 'nav.settings'], ['#docsButton', 'title', 'nav.docs'], ['#collapseButton', 'title', 'nav.collapse'],
+      ['.usage-chart-deep', 'aria-label', 'aria.chart.tokenSpend'], ['#kbSearch', 'placeholder', 'knowledge.searchPlaceholder'], ['#kbTable', 'aria-label', 'aria.kbTable'], ['#sourceSearch', 'placeholder', 'sources.searchPlaceholder'], ['section[data-page="sources"] .table', 'aria-label', 'aria.sourceTable'], ['#fileSearch', 'placeholder', 'files.searchPlaceholder'], ['section[data-page="files"] .table', 'aria-label', 'aria.fileTable'], ['#jobsTable', 'aria-label', 'aria.jobsTable'], ['#jobStatusFilter', 'aria-label', 'aria.filterTasks'],
+      ['#resetRequest', 'title', 'common.reset'], ['#resultToggle', 'aria-label', 'aria.resultView'], ['#resolvedFilter', 'aria-label', 'aria.resolvedFilter'], ['#openJsonDrawer', 'title', 'play.rawEnvelope'], ['#rerankSwitch', 'aria-label', 'aria.toggleRerank'], ['#multiQuerySwitch', 'aria-label', 'aria.toggleMultiQuery'],
+      ['#kbModal [data-close-modal]', 'aria-label', 'aria.closeKbModal'], ['#copyRegistry', 'aria-label', 'modal.copyRegistry'], ['#jsonDrawer aside', 'aria-label', 'aria.rawJson'], ['#jsonDrawer [data-close-drawer]', 'aria-label', 'aria.closeJsonDrawer'], ['#sourceDrawer [data-close-source]', 'aria-label', 'aria.closeSourceDrawer'], ['#srcName', 'placeholder', 'sources.optionalLabel']
+    ];
+
+    const HEADER_RULES = [
+      ['#kbTable .table-head', ['table.name', 'table.sources', 'table.locus', 'table.files', 'table.docs', 'table.status', 'table.updated', 'table.action']],
+      ['[data-page="detail"] [data-panel="backends"] .table-head', ['table.source', 'table.kind', 'table.target', 'table.auth', 'table.status', 'took_ms', '']],
+      ['[data-page="detail"] [data-panel="files"] .table-head', ['table.file', 'table.type', 'table.size', 'table.status', 'table.boundKbs', 'table.uploaded', '']],
+      ['section[data-page="sources"] .table-head', ['table.source', 'table.kind', 'table.target', 'table.auth', 'table.status', 'table.lastCheck', 'table.action']],
+      ['section[data-page="files"] .table-head', ['table.file', 'table.type', 'table.size', 'table.status', 'table.boundKbs', 'table.uploaded', 'table.action']],
+      ['#jobsTable .table-head', ['table.status', 'job_id', 'knowledge_id', 'table.trigger', 'table.duration', 'table.started', 'table.action']]
+    ];
+
+    const SELECT_RULES = {
+      sourceKindFilter: [['all', 'common.allTypes'], ['vector', 'category.short.vector'], ['relational', 'category.short.relational'], ['search', 'category.short.search'], ['graph', 'category.short.graph'], ['live', 'category.short.live']],
+      sourceStatusFilter: [['all', 'common.allStatuses'], ['ok', 'status.ok'], ['timeout', 'status.timeout'], ['error', 'status.error']],
+      fileStatusFilter: [['all', 'common.allStatuses'], ['success', 'status.success'], ['queued', 'status.queued'], ['failed', 'status.failed']],
+      jobStatusFilter: [['all', 'common.allStatuses'], ['queued', 'status.queued'], ['running', 'status.running'], ['succeeded', 'status.succeeded'], ['failed', 'status.failed']],
+      dataLocus: [['hybrid', 'locus.hybrid'], ['ingested', 'locus.ingested'], ['live', 'locus.live']]
     };
 
     const categoryLabels = {
@@ -2099,11 +2958,11 @@
     ];
 
     let activityFeed = [
-      { status: 'succeeded', id: 'job_7f2a', message: 'ingest completed for kb_hr_policies', tsSeconds: 41 },
-      { status: 'uploaded', id: 'file_81c0', message: 'benefits_2026.pdf uploaded and ready for KB binding', tsSeconds: 300 },
-      { status: 'partial', id: 'src_neo4j', message: 'graph source timed out during retrieval smoke', tsSeconds: 480 },
-      { status: 'config', id: 'src_http_hr', message: 'connector rate policy changed from 300 to 240 rpm', tsSeconds: 1680 },
-      { status: 'created', id: 'kb_media', message: 'multimodal collection registered from 48 image assets', tsSeconds: 3600 }
+      { status: 'succeeded', id: 'job_7f2a', messageKey: 'activity.ingestComplete', tsSeconds: 41 },
+      { status: 'uploaded', id: 'file_81c0', messageKey: 'activity.uploadedReady', tsSeconds: 300 },
+      { status: 'partial', id: 'src_neo4j', messageKey: 'activity.graphTimeout', tsSeconds: 480 },
+      { status: 'config', id: 'src_http_hr', messageKey: 'activity.ratePolicy', tsSeconds: 1680 },
+      { status: 'created', id: 'kb_media', messageKey: 'activity.collectionRegistered', tsSeconds: 3600 }
     ];
 
     const baseResults = [
@@ -2158,9 +3017,151 @@
       return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
     }
 
+    function t(key, params = {}) {
+      const dict = I18N[currentLang] || I18N.zh;
+      const fallback = I18N.en[key] || key;
+      const value = dict[key] || fallback;
+      return String(value).replace(/\{([a-zA-Z0-9_]+)\}/g, (_, name) => params[name] ?? '');
+    }
+
     function localized(label) {
       if (typeof label === 'string') return label;
       return label[currentLang] || label.en || label.zh || '';
+    }
+
+    function dualLabel(value) {
+      if (!value) return '';
+      if (typeof value === 'object') return localized(value);
+      const text = String(value);
+      const parts = text.split(/\s+\/\s+/);
+      if (parts.length === 2 && !/https?:|POST\s\/|\/v\d|--/.test(text)) {
+        return currentLang === 'en' ? parts[0] : parts[1];
+      }
+      return text;
+    }
+
+    function statusLabel(status) {
+      return I18N[currentLang][`status.${status}`] || I18N.en[`status.${status}`] || status;
+    }
+
+    function locusLabel(locus) {
+      return I18N[currentLang][`locus.${locus}`] || I18N.en[`locus.${locus}`] || locus;
+    }
+
+    function categoryLabel(category, short = false) {
+      const key = short ? `category.short.${category}` : `category.${category}`;
+      return I18N[currentLang][key] || I18N.en[key] || dualLabel(categoryLabels[category]) || category || '';
+    }
+
+    function authDisplay(auth) {
+      const key = `auth.${String(auth || '').toLowerCase()}`;
+      return I18N[currentLang][key] || I18N.en[key] || auth || '';
+    }
+
+    function triggerLabel(trigger) {
+      const key = `trigger.${trigger}`;
+      return I18N[currentLang][key] || I18N.en[key] || trigger || '';
+    }
+
+    function timeLabel(value) {
+      const text = String(value || '');
+      if (currentLang === 'en') return text;
+      if (text === 'now') return '刚刚';
+      const match = text.match(/^(\d+)([smhd]) ago$/);
+      if (!match) return text;
+      const units = { s: '秒', m: '分钟', h: '小时', d: '天' };
+      return `${match[1]}${units[match[2]] || match[2]}前`;
+    }
+
+    function activityMessage(item) {
+      if (item.messageKey) return t(item.messageKey);
+      return dualLabel(item.message);
+    }
+
+    function setElementLabel(el, label) {
+      if (!el || label === null || label === undefined) return;
+      const value = String(label);
+      if (el.matches('input, textarea')) {
+        el.value = value;
+        return;
+      }
+      const labelNode = el.querySelector(':scope > [data-locale-label]');
+      if (labelNode) {
+        labelNode.textContent = value;
+        return;
+      }
+      const directText = [...el.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.nodeValue.trim());
+      if (directText) {
+        directText.nodeValue = value;
+        return;
+      }
+      const directSpan = el.querySelector(':scope > span:not(.mono):not(.dot):not(.badge):not(.avatar):not(.filter-chip):not(.mono-chip)');
+      if (directSpan && directSpan.childElementCount === 0) {
+        directSpan.textContent = value;
+        return;
+      }
+      if (el.matches('.icon-button')) return;
+      el.append(document.createTextNode(value));
+    }
+
+    function localeTargets(root, selector) {
+      const targets = [];
+      if (root && root.nodeType === Node.ELEMENT_NODE && root.matches(selector)) targets.push(root);
+      if (root && root.querySelectorAll) targets.push(...root.querySelectorAll(selector));
+      return targets;
+    }
+
+    function refreshChipRemoveLabels() {
+      document.querySelectorAll('[data-remove-chip]').forEach(button => {
+        const chip = button.closest('[data-kb-chip]');
+        button.setAttribute('aria-label', `${t('common.remove')} ${chip ? chip.dataset.kbChip : ''}`.trim());
+      });
+    }
+
+    function refreshToggleLogsLabel() {
+      const logs = document.getElementById('jobLogs');
+      const toggle = document.getElementById('toggleLogs');
+      if (logs && toggle) toggle.textContent = logs.hidden ? t('jobs.expand') : t('jobs.collapse');
+    }
+
+    function refreshHealthResultLocale() {
+      const result = document.getElementById('healthResult');
+      if (!result) return;
+      const text = result.textContent.trim();
+      if ([I18N.en['sources.notRun'], I18N.zh['sources.notRun']].includes(text)) result.textContent = t('sources.notRun');
+      if ([I18N.en['sources.testing'], I18N.zh['sources.testing']].includes(text)) result.textContent = t('sources.testing');
+    }
+
+    function applyStaticLocale(root = document.body) {
+      STATIC_TEXT_RULES.forEach(([selector, key]) => {
+        if (!key) return;
+        localeTargets(root, selector).forEach(el => setElementLabel(el, t(key)));
+      });
+      STATIC_HTML_RULES.forEach(([selector, key]) => {
+        localeTargets(root, selector).forEach(el => { el.innerHTML = t(key); });
+      });
+      STATIC_ATTR_RULES.forEach(([selector, attr, key]) => {
+        localeTargets(root, selector).forEach(el => el.setAttribute(attr, t(key)));
+      });
+      HEADER_RULES.forEach(([selector, keys]) => {
+        localeTargets(root, selector).forEach(row => {
+          [...row.children].forEach((cell, index) => {
+            const key = keys[index];
+            if (key !== undefined) cell.textContent = key ? t(key) : '';
+          });
+        });
+      });
+      Object.entries(SELECT_RULES).forEach(([id, options]) => {
+        const select = document.getElementById(id);
+        if (!select || !root.contains(select)) return;
+        const selected = select.value;
+        options.forEach(([value, key], index) => {
+          if (!select.options[index]) return;
+          select.options[index].value = value;
+          select.options[index].textContent = t(key);
+        });
+        if ([...select.options].some(option => option.value === selected)) select.value = selected;
+      });
     }
 
     function pageSegment(page, options = {}) {
@@ -2280,9 +3281,11 @@
 
     function applyLocale(root = document.body) {
       document.documentElement.lang = currentLang === 'en' ? 'en' : 'zh-CN';
+      document.documentElement.dir = 'ltr';
       document.querySelectorAll('#languageToggle button').forEach(button => {
         button.classList.toggle('active', button.dataset.lang === currentLang);
       });
+      applyStaticLocale(root);
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
         acceptNode(node) {
           const parent = node.parentElement;
@@ -2303,6 +3306,8 @@
         if (parts.length === 2) node.nodeValue = currentLang === 'en' ? parts[0] : parts[1];
       });
       renderBreadcrumb();
+      refreshChipRemoveLabels();
+      refreshToggleLogsLabel();
     }
 
     function clearToasts() {
@@ -2316,23 +3321,27 @@
       const close = document.createElement('button');
       close.className = 'toast-close';
       close.type = 'button';
-      close.setAttribute('aria-label', 'Dismiss notification');
+      close.setAttribute('aria-label', t('aria.dismiss'));
       close.textContent = 'x';
       close.addEventListener('click', () => toast.remove());
       const strong = document.createElement('strong');
-      strong.textContent = title;
+      strong.textContent = dualLabel(title);
       const span = document.createElement('span');
-      span.textContent = body;
+      span.textContent = dualLabel(body);
       toast.append(close, strong, span);
       stack.prepend(toast);
       if (type !== 'error') setTimeout(() => toast.remove(), type === 'warning' ? 6000 : 4200);
       return toast;
     }
 
+    function showToastKey(titleKey, bodyKey, params = {}, type = 'success') {
+      showToast(t(titleKey, params), t(bodyKey, params), type);
+    }
+
     function copyText(text, message = 'Copied', trigger = null) {
       navigator.clipboard?.writeText(text);
       if (trigger) showInlineCopied(trigger);
-      else showToast(message, currentLang === 'en' ? 'Copied to clipboard.' : '已复制到剪贴板。');
+      else showToast(dualLabel(message), t('common.copiedClipboard'));
     }
 
     function showInlineCopied(button) {
@@ -2342,7 +3351,7 @@
         label.className = 'inline-confirm';
         button.after(label);
       }
-      label.textContent = currentLang === 'en' ? 'Copied' : '已复制';
+      label.textContent = t('common.copied');
       clearTimeout(button._copyTimer);
       button._copyTimer = setTimeout(() => { label.textContent = ''; }, 1400);
     }
@@ -2437,7 +3446,7 @@
       setTenant(tenant);
       showPage('dashboard', { closeOverlays: false, resetContext: true });
       startLiveUpdates();
-      showToast('Tenant session established', `Signed in to ${tenant}. Cross-tenant switching is disabled inside the console.`);
+      showToastKey('toast.login.title', 'toast.login.body', { tenant });
     }
 
     function logout() {
@@ -2449,7 +3458,7 @@
     }
 
     function statusBadge(status) {
-      return `<span class="badge ${statusClass[status] || 'idle'}"><span class="dot"></span>${escapeHtml(status)}</span>`;
+      return `<span class="badge ${statusClass[status] || 'idle'}"><span class="dot"></span>${escapeHtml(statusLabel(status))}</span>`;
     }
 
     function iconAction(icon, label, act) {
@@ -2461,10 +3470,10 @@
     }
 
     function agoLabel(seconds) {
-      if (seconds < 60) return `${Math.max(1, Math.floor(seconds))}s`;
-      if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
-      if (seconds < 86400) return `${Math.floor(seconds / 3600)}h`;
-      return `${Math.floor(seconds / 86400)}d`;
+      if (seconds < 60) return currentLang === 'en' ? `${Math.max(1, Math.floor(seconds))}s` : `${Math.max(1, Math.floor(seconds))}秒`;
+      if (seconds < 3600) return currentLang === 'en' ? `${Math.floor(seconds / 60)}m` : `${Math.floor(seconds / 60)}分钟`;
+      if (seconds < 86400) return currentLang === 'en' ? `${Math.floor(seconds / 3600)}h` : `${Math.floor(seconds / 3600)}小时`;
+      return currentLang === 'en' ? `${Math.floor(seconds / 86400)}d` : `${Math.floor(seconds / 86400)}天`;
     }
 
     function renderPagination(container, { total, page, pageSize, onChange }) {
@@ -2472,7 +3481,7 @@
       if (!el) return;
       const pageCount = Math.max(1, Math.ceil(total / pageSize));
       const current = Math.min(Math.max(1, page), pageCount);
-      const summary = `Page ${current} of ${pageCount} · ${total} total / 第 ${current} 页，共 ${total} 条`;
+      const summary = currentLang === 'en' ? `Page ${current} of ${pageCount} · ${total} total` : `第 ${current} 页，共 ${total} 条`;
       const cells = [1];
       for (let p = current - 1; p <= current + 1; p++) if (p > 1 && p < pageCount) cells.push(p);
       if (pageCount > 1) cells.push(pageCount);
@@ -2486,9 +3495,9 @@
         ? '<span class="ellipsis">…</span>'
         : `<button type="button" class="${p === current ? 'active' : ''}" data-goto="${p}">${p}</button>`).join('');
       el.innerHTML = `<span class="summary">${summary}</span>`
-        + `<button type="button" data-goto="${current - 1}" ${current === 1 ? 'disabled' : ''}>Prev</button>`
+        + `<button type="button" data-goto="${current - 1}" ${current === 1 ? 'disabled' : ''}>${t('common.prev')}</button>`
         + numberButtons
-        + `<button type="button" data-goto="${current + 1}" ${current === pageCount ? 'disabled' : ''}>Next</button>`;
+        + `<button type="button" data-goto="${current + 1}" ${current === pageCount ? 'disabled' : ''}>${t('common.next')}</button>`;
       el.querySelectorAll('button[data-goto]:not([disabled])').forEach(button =>
         button.addEventListener('click', () => onChange(Number(button.dataset.goto))));
       applyLocale(el);
@@ -2514,14 +3523,14 @@
       if (sourcePage > pageCount) sourcePage = pageCount;
       const visible = filtered.slice((sourcePage - 1) * PAGE_SIZE, sourcePage * PAGE_SIZE);
       document.getElementById('sourceRows').innerHTML = visible.map(source => `
-        <div class="data-row source-management-row" role="row" tabindex="0" data-source-id="${source.id}" aria-label="Edit ${source.id} source">
-          <span class="cell-main"><span class="mobile-label">Source</span><span class="cell-title mono">${escapeHtml(source.id)}</span><span class="cell-sub">${categoryLabels[connectorTypes[source.kind] && connectorTypes[source.kind].category] || ''}</span></span>
-          <span><span class="mobile-label">Kind</span><span class="backend-chip">${escapeHtml(source.kind)}</span></span>
-          <span><span class="mobile-label">Target</span><span class="mono cell-ellipsis" title="${escapeHtml(source.target)}">${escapeHtml(source.target)}</span></span>
-          <span class="cell-ellipsis"><span class="mobile-label">Auth</span>${escapeHtml(source.auth)}</span>
-          <span><span class="mobile-label">Status</span>${statusBadge(source.status)}</span>
-          <span><span class="mobile-label">Last check</span><span class="mono">${escapeHtml(source.check)}</span><span class="cell-sub">${escapeHtml(source.last)}</span></span>
-          ${rowActions([iconAction('pencil', currentLang === 'en' ? 'Edit' : '编辑', 'edit'), iconAction('trash-2', currentLang === 'en' ? 'Delete' : '删除', 'delete')])}
+        <div class="data-row source-management-row" role="row" tabindex="0" data-source-id="${source.id}" aria-label="${escapeHtml(t('common.edit'))} ${escapeHtml(source.id)}">
+          <span class="cell-main"><span class="mobile-label">${t('table.source')}</span><span class="cell-title mono">${escapeHtml(source.id)}</span><span class="cell-sub">${escapeHtml(categoryLabel(connectorTypes[source.kind] && connectorTypes[source.kind].category))}</span></span>
+          <span><span class="mobile-label">${t('table.kind')}</span><span class="backend-chip">${escapeHtml(source.kind)}</span></span>
+          <span><span class="mobile-label">${t('table.target')}</span><span class="mono cell-ellipsis" title="${escapeHtml(source.target)}">${escapeHtml(source.target)}</span></span>
+          <span class="cell-ellipsis"><span class="mobile-label">${t('table.auth')}</span>${escapeHtml(authDisplay(source.auth))}</span>
+          <span><span class="mobile-label">${t('table.status')}</span>${statusBadge(source.status)}</span>
+          <span><span class="mobile-label">${t('table.lastCheck')}</span><span class="mono">${escapeHtml(source.check)}</span><span class="cell-sub">${escapeHtml(timeLabel(source.last))}</span></span>
+          ${rowActions([iconAction('pencil', t('common.edit'), 'edit'), iconAction('trash-2', t('common.delete'), 'delete')])}
         </div>`).join('');
       renderPagination('sourcePager', { total: filtered.length, page: sourcePage, pageSize: PAGE_SIZE, onChange: page => { sourcePage = page; renderSources(); } });
       refreshIcons();
@@ -2547,14 +3556,14 @@
       if (filePage > pageCount) filePage = pageCount;
       const visible = filtered.slice((filePage - 1) * PAGE_SIZE, filePage * PAGE_SIZE);
       document.getElementById('fileRows').innerHTML = visible.map(file => `
-        <div class="data-row file-row" role="row" tabindex="0" data-file-id="${file.id}" aria-label="Preview ${file.name}">
-          <span class="cell-main"><span class="mobile-label">File</span><span class="cell-title mono">${escapeHtml(file.name)}</span><span class="cell-sub">${escapeHtml(file.id)}</span></span>
-          <span><span class="mobile-label">Type</span>${escapeHtml(file.type)}</span>
-          <span><span class="mobile-label">Size</span><span class="mono">${escapeHtml(file.size)}</span></span>
-          <span><span class="mobile-label">Status</span>${statusBadge(file.status)}</span>
-          <span><span class="mobile-label">Bound KBs</span><span class="mono cell-ellipsis" title="${escapeHtml(file.bound)}">${escapeHtml(file.bound)}</span></span>
-          <span><span class="mobile-label">Uploaded</span>${escapeHtml(file.uploaded)}</span>
-          ${rowActions([iconAction('eye', currentLang === 'en' ? 'Preview' : '预览', 'preview'), iconAction('trash-2', currentLang === 'en' ? 'Delete' : '删除', 'delete')])}
+        <div class="data-row file-row" role="row" tabindex="0" data-file-id="${file.id}" aria-label="${escapeHtml(t('common.preview'))} ${escapeHtml(file.name)}">
+          <span class="cell-main"><span class="mobile-label">${t('table.file')}</span><span class="cell-title mono">${escapeHtml(file.name)}</span><span class="cell-sub">${escapeHtml(file.id)}</span></span>
+          <span><span class="mobile-label">${t('table.type')}</span>${escapeHtml(file.type)}</span>
+          <span><span class="mobile-label">${t('table.size')}</span><span class="mono">${escapeHtml(file.size)}</span></span>
+          <span><span class="mobile-label">${t('table.status')}</span>${statusBadge(file.status)}</span>
+          <span><span class="mobile-label">${t('table.boundKbs')}</span><span class="mono cell-ellipsis" title="${escapeHtml(file.bound)}">${escapeHtml(file.bound)}</span></span>
+          <span><span class="mobile-label">${t('table.uploaded')}</span>${escapeHtml(timeLabel(file.uploaded))}</span>
+          ${rowActions([iconAction('eye', t('common.preview'), 'preview'), iconAction('trash-2', t('common.delete'), 'delete')])}
         </div>`).join('');
       renderPagination('filePager', { total: filtered.length, page: filePage, pageSize: PAGE_SIZE, onChange: page => { filePage = page; renderFiles(); } });
       refreshIcons();
@@ -2590,7 +3599,6 @@
     function updatePreview() {
       const preview = document.getElementById('registryPreview');
       if (!preview) return;
-      const en = currentLang === 'en';
       const chosenFiles = fileRows.filter(file => selectedFiles.includes(file.id));
       const chosenSources = dataSources.filter(source => selectedSources.includes(source.id));
       const ingestSources = chosenSources.filter(source => connectorTypes[source.kind] && connectorTypes[source.kind].ingested);
@@ -2608,7 +3616,7 @@
       const warn = document.getElementById('locusWarn');
       if (warn) {
         const msg = (derivedLocus && chosenLocus !== derivedLocus)
-          ? (en ? `Selection implies "${derivedLocus}" locus, but "${chosenLocus}" is chosen. Save uses the actual selection.` : `所选内容对应 “${derivedLocus}” 位面，但当前选择为 “${chosenLocus}”。保存时以实际选择为准。`)
+          ? t('modal.locusMismatch', { derived: locusLabel(derivedLocus), chosen: locusLabel(chosenLocus) })
           : '';
         warn.textContent = msg;
         warn.style.display = msg ? 'block' : 'none';
@@ -2624,22 +3632,18 @@
       }
       if (embedHint) {
         embedHint.textContent = needsEmbedding
-          ? (en ? "Embeds uploaded files and the query; must match a pre-embedded collection's vector dimensions." : '用于嵌入上传文件与查询；需与已嵌入集合的向量维度一致。')
-          : (en ? 'Not required for live-only KBs (BM25, SQL, MCP, HTTP retrieve in place).' : '实时知识库无需嵌入模型（BM25、SQL、MCP、HTTP 直接检索）。');
+          ? t('modal.embedHint.required')
+          : t('modal.embedHint.liveOnly');
       }
 
       const plan = document.getElementById('kbPlanNote');
       if (plan) {
         if (!chosenFiles.length && !chosenSources.length) {
-          plan.textContent = en ? 'Select files and/or data sources to see what runs on save.' : '请选择文件和/或数据源，以查看保存后将执行的操作。';
+          plan.textContent = t('modal.planEmpty');
         } else if (willIngest) {
-          plan.textContent = en
-            ? `On save: ${chosenFiles.length} file(s) + ${ingestSources.length} vector source(s) parsed & embedded (status: indexing). ${liveSources.length} live source(s) queried in place.`
-            : `保存后：${chosenFiles.length} 个文件 + ${ingestSources.length} 个向量数据源将被解析并嵌入（状态：indexing）。${liveSources.length} 个实时数据源直接查询。`;
+          plan.textContent = t('modal.planIngest', { files: chosenFiles.length, sources: ingestSources.length, status: statusLabel('indexing'), live: liveSources.length });
         } else {
-          plan.textContent = en
-            ? `On save: no ingestion. ${liveSources.length} live source(s) queried in place; KB ready immediately.`
-            : `保存后：无需导入。${liveSources.length} 个实时数据源直接查询；知识库立即就绪。`;
+          plan.textContent = t('modal.planLive', { live: liveSources.length });
         }
       }
 
@@ -2666,7 +3670,7 @@
     }
 
     function sourceSummary(ids) {
-      if (!ids || !ids.length) return '<span class="muted">none / 无</span>';
+      if (!ids || !ids.length) return `<span class="muted">${t('common.none')}</span>`;
       const kinds = [];
       ids.forEach(id => {
         const src = dataSources.find(item => item.id === id);
@@ -2704,15 +3708,15 @@
       if (kbPage > pageCount) kbPage = pageCount;
       const visible = filtered.slice((kbPage - 1) * PAGE_SIZE, kbPage * PAGE_SIZE);
       document.getElementById('kbRows').innerHTML = visible.map(kb => `
-        <div class="data-row kb-row kb-item" role="row" tabindex="0" data-kb-id="${kb.id}" data-locus="${kb.locus}" data-detail="${kb.detail}" aria-label="Open ${kb.name} knowledge base detail">
-          <span class="cell-main"><span class="mobile-label">Name</span><span class="cell-title">${escapeHtml(kb.name)}</span><span class="cell-sub">${escapeHtml(kb.id)}</span></span>
-          <span class="chip-group"><span class="mobile-label">Sources</span>${sourceSummary(kb.sources)}</span>
-          <span><span class="mobile-label">Locus</span><span class="badge ${locusClass[kb.locus] || 'idle'}">${escapeHtml(kb.locus)}</span></span>
-          <span><span class="mobile-label">Files</span><span class="mono">${kbFiles(kb.id).length}</span></span>
-          <span><span class="mobile-label">Docs</span><span class="mono">${escapeHtml(String(kb.docs))}</span></span>
-          <span><span class="mobile-label">Status</span>${statusBadge(kb.status)}</span>
-          <span><span class="mobile-label">Updated</span><span class="muted">${escapeHtml(kb.updated)}</span></span>
-          ${rowActions([iconAction('eye', currentLang === 'en' ? 'View details' : '查看详情', 'view'), iconAction('trash-2', currentLang === 'en' ? 'Delete' : '删除', 'delete')])}
+        <div class="data-row kb-row kb-item" role="row" tabindex="0" data-kb-id="${kb.id}" data-locus="${kb.locus}" data-detail="${kb.detail}" aria-label="${escapeHtml(t('common.viewDetails'))} ${escapeHtml(kb.name)}">
+          <span class="cell-main"><span class="mobile-label">${t('table.name')}</span><span class="cell-title">${escapeHtml(kb.name)}</span><span class="cell-sub">${escapeHtml(kb.id)}</span></span>
+          <span class="chip-group"><span class="mobile-label">${t('table.sources')}</span>${sourceSummary(kb.sources)}</span>
+          <span><span class="mobile-label">${t('table.locus')}</span><span class="badge ${locusClass[kb.locus] || 'idle'}">${escapeHtml(locusLabel(kb.locus))}</span></span>
+          <span><span class="mobile-label">${t('table.files')}</span><span class="mono">${kbFiles(kb.id).length}</span></span>
+          <span><span class="mobile-label">${t('table.docs')}</span><span class="mono">${escapeHtml(String(kb.docs))}</span></span>
+          <span><span class="mobile-label">${t('table.status')}</span>${statusBadge(kb.status)}</span>
+          <span><span class="mobile-label">${t('table.updated')}</span><span class="muted">${escapeHtml(timeLabel(kb.updated))}</span></span>
+          ${rowActions([iconAction('eye', t('common.viewDetails'), 'view'), iconAction('trash-2', t('common.delete'), 'delete')])}
         </div>`).join('');
       renderPagination('kbPager', { total: filtered.length, page: kbPage, pageSize: PAGE_SIZE, onChange: page => { kbPage = page; renderKnowledgeBases(); } });
       refreshIcons();
@@ -2732,60 +3736,58 @@
       document.getElementById('detailId').textContent = kb.id;
       const locusBadge = document.getElementById('detailLocusBadge');
       locusBadge.className = `badge ${locusClass[kb.locus] || 'idle'}`;
-      locusBadge.textContent = kb.locus;
+      locusBadge.textContent = locusLabel(kb.locus);
 
       document.getElementById('detailBackendCards').innerHTML = kb.sources.map(id => {
         const src = dataSources.find(item => item.id === id);
         if (!src) {
-          return `<article class="backend-card"><div class="backend-top"><span class="backend-chip">${escapeHtml(id)}</span><span class="badge idle"><span class="dot"></span>unknown</span></div><div><span class="muted">source not in registry / 数据源不存在</span></div></article>`;
+          return `<article class="backend-card"><div class="backend-top"><span class="backend-chip">${escapeHtml(id)}</span><span class="badge idle"><span class="dot"></span>${t('common.unknown')}</span></div><div><span class="muted">${t('knowledge.detail.noSourceRegistry')}</span></div></article>`;
         }
         const type = connectorTypes[src.kind] || {};
         const weightPct = Math.round((Number(src.weight) || 0) * 100);
-        const chips = `<span class="filter-chip">${escapeHtml(type.category || src.kind)}</span><span class="filter-chip">${type.ingested ? 'indexed' : 'live'}</span>`;
+        const chips = `<span class="filter-chip">${escapeHtml(categoryLabel(type.category || src.kind, true))}</span><span class="filter-chip">${escapeHtml(type.ingested ? locusLabel('ingested') : locusLabel('live'))}</span>`;
         return `<article class="backend-card">
           <div class="backend-top"><span class="backend-chip">${escapeHtml(src.id)}</span>${statusBadge(src.status)}</div>
-          <div><span class="muted">${escapeHtml(src.kind)} · ${escapeHtml(type.category || '')}</span><br><span class="mono cell-ellipsis" title="${escapeHtml(src.target)}">${escapeHtml(src.target)}</span></div>
+          <div><span class="muted">${escapeHtml(src.kind)} · ${escapeHtml(categoryLabel(type.category || ''))}</span><br><span class="mono cell-ellipsis" title="${escapeHtml(src.target)}">${escapeHtml(src.target)}</span></div>
           <div class="chip-group">${chips}</div>
-          <div><span class="mono">weight ${escapeHtml(String(src.weight))}</span><div class="weight-bar"><span style="width:${weightPct}%"></span></div></div>
+          <div><span class="mono">${escapeHtml(t('knowledge.detail.weight', { weight: src.weight }))}</span><div class="weight-bar"><span style="width:${weightPct}%"></span></div></div>
         </article>`;
-      }).join('') || '<span class="muted">No sources bound / 暂无数据源</span>';
+      }).join('') || `<span class="muted">${t('knowledge.detail.noSources')}</span>`;
 
       document.getElementById('detailMeta').innerHTML = `
         <div class="kv"><dt>tenant_id</dt><dd id="detailTenant">${escapeHtml(currentTenant)}</dd></div>
         <div class="kv"><dt>embedding</dt><dd>${escapeHtml(String(kb.embedding))}</dd></div>
-        <div class="kv"><dt>data_locus</dt><dd>${escapeHtml(kb.locus)}</dd></div>
+        <div class="kv"><dt>data_locus</dt><dd>${escapeHtml(locusLabel(kb.locus))}</dd></div>
         <div class="kv"><dt>files</dt><dd>${files.length}</dd></div>
         <div class="kv"><dt>documents</dt><dd>${escapeHtml(String(kb.docs))}</dd></div>
-        <div class="kv"><dt>status</dt><dd>${escapeHtml(kb.status)}</dd></div>
-        <div class="kv"><dt>updated_at</dt><dd>${escapeHtml(kb.updated)}</dd></div>`;
+        <div class="kv"><dt>status</dt><dd>${escapeHtml(statusLabel(kb.status))}</dd></div>
+        <div class="kv"><dt>updated_at</dt><dd>${escapeHtml(timeLabel(kb.updated))}</dd></div>`;
 
       document.getElementById('detailRecentFiles').innerHTML = files.slice(0, 3).map(file =>
-        `<button class="data-row health-row" type="button" data-page-link="files"><span>${statusBadge(file.status)} <span class="mono">${escapeHtml(file.name)}</span></span><span class="mono">${escapeHtml(file.size)}</span><span class="muted">${escapeHtml(file.uploaded)}</span></button>`
-      ).join('') || '<div class="inline-note">No uploaded files bound to this KB / 此知识库暂无已上传文件</div>';
+        `<button class="data-row health-row" type="button" data-page-link="files"><span>${statusBadge(file.status)} <span class="mono">${escapeHtml(file.name)}</span></span><span class="mono">${escapeHtml(file.size)}</span><span class="muted">${escapeHtml(timeLabel(file.uploaded))}</span></button>`
+      ).join('') || `<div class="inline-note">${t('knowledge.detail.noRecentFiles')}</div>`;
 
       document.getElementById('detailBackendRows').innerHTML = kb.sources.map(id => {
         const src = dataSources.find(item => item.id === id);
         if (!src) {
-          return `<div class="data-row source-management-row"><span class="mono">${escapeHtml(id)}</span><span class="backend-chip">unknown</span><span class="mono cell-ellipsis">n/a</span><span class="cell-ellipsis">n/a</span><span class="badge idle">unknown</span><span class="mono">n/a</span><span></span></div>`;
+          return `<div class="data-row source-management-row"><span class="mono">${escapeHtml(id)}</span><span class="backend-chip">${t('common.unknown')}</span><span class="mono cell-ellipsis">${t('common.notAvailable')}</span><span class="cell-ellipsis">${t('common.notAvailable')}</span><span class="badge idle">${t('common.unknown')}</span><span class="mono">${t('common.notAvailable')}</span><span></span></div>`;
         }
-        const took = String(src.check || '').replace(/[^0-9]/g, '') || 'n/a';
-        return `<div class="data-row source-management-row"><span class="mono">${escapeHtml(src.id)}</span><span class="backend-chip">${escapeHtml(src.kind)}</span><span class="mono cell-ellipsis" title="${escapeHtml(src.target)}">${escapeHtml(src.target)}</span><span class="cell-ellipsis">${escapeHtml(src.auth)}</span>${statusBadge(src.status)}<span class="mono">${escapeHtml(took)}</span><button class="icon-button" type="button" aria-label="Copy ${escapeHtml(src.kind)} target"><i data-lucide="copy"></i></button></div>`;
-      }).join('') || '<div class="data-row"><span class="muted">No sources bound / 暂无数据源</span></div>';
+        const took = String(src.check || '').replace(/[^0-9]/g, '') || t('common.notAvailable');
+        return `<div class="data-row source-management-row"><span class="mono">${escapeHtml(src.id)}</span><span class="backend-chip">${escapeHtml(src.kind)}</span><span class="mono cell-ellipsis" title="${escapeHtml(src.target)}">${escapeHtml(src.target)}</span><span class="cell-ellipsis">${escapeHtml(authDisplay(src.auth))}</span>${statusBadge(src.status)}<span class="mono">${escapeHtml(took)}</span><button class="icon-button" type="button" aria-label="${escapeHtml(t('common.copyResponse'))} ${escapeHtml(src.kind)}"><i data-lucide="copy"></i></button></div>`;
+      }).join('') || `<div class="data-row"><span class="muted">${t('knowledge.detail.noSources')}</span></div>`;
 
-      document.getElementById('detailFilesIntro').textContent = en
-        ? `${files.length} uploaded file(s) bound to ${kb.id}.`
-        : `${files.length} 个已上传文件绑定到 ${kb.id}。`;
+      document.getElementById('detailFilesIntro').textContent = t('knowledge.detail.filesIntro', { count: files.length, kbId: kb.id });
       document.getElementById('detailFileRows').innerHTML = files.map(file =>
-        `<div class="data-row file-row"><span class="mono">${escapeHtml(file.name)}</span><span>${escapeHtml(file.type)}</span><span class="mono">${escapeHtml(file.size)}</span>${statusBadge(file.status)}<span class="mono">${escapeHtml(file.bound)}</span><span>${escapeHtml(file.uploaded)}</span><button class="icon-button" type="button" aria-label="Open file"><i data-lucide="external-link"></i></button></div>`
-      ).join('') || '<div class="data-row"><span class="muted">No files bound yet / 暂无文件</span></div>';
+        `<div class="data-row file-row"><span class="mono">${escapeHtml(file.name)}</span><span>${escapeHtml(file.type)}</span><span class="mono">${escapeHtml(file.size)}</span>${statusBadge(file.status)}<span class="mono">${escapeHtml(file.bound)}</span><span>${escapeHtml(timeLabel(file.uploaded))}</span><button class="icon-button" type="button" aria-label="${t('common.openFile')}"><i data-lucide="external-link"></i></button></div>`
+      ).join('') || `<div class="data-row"><span class="muted">${t('knowledge.detail.noFiles')}</span></div>`;
 
       const kbJobs = jobs.filter(job => job.kb === kbId);
-      document.getElementById('detailJobsIntro').textContent = en
-        ? (kbJobs.length ? `Ingestion tasks for ${kb.id}. Click a task row to inspect its stages.` : `No ingestion tasks for ${kb.id} yet.`)
-        : (kbJobs.length ? `${kb.id} 的导入任务。点击任意任务行查看阶段。` : `${kb.id} 暂无导入任务。`);
+      document.getElementById('detailJobsIntro').textContent = kbJobs.length
+        ? t('knowledge.detail.jobsIntro', { kbId: kb.id })
+        : t('knowledge.detail.noJobsIntro', { kbId: kb.id });
       document.getElementById('detailJobRows').innerHTML = kbJobs.map(job =>
-        `<div class="data-row job-row" role="row" data-kb-job-detail data-job-id="${escapeHtml(job.id)}"><span>${statusBadge(job.status)}</span><span class="mono">${escapeHtml(job.id)}</span><span class="mono cell-ellipsis">${escapeHtml(job.kb)}</span><span>${escapeHtml(job.trigger)}</span><span class="mono">${escapeHtml(job.duration)}</span><span>${escapeHtml(job.started)}</span><span class="row-actions"><button class="icon-button" type="button" data-act="view" title="View details" aria-label="View details"><i data-lucide="eye"></i></button></span></div>`
-      ).join('') || '<div class="data-row"><span class="muted">No tasks yet / 暂无任务</span></div>';
+        `<div class="data-row job-row" role="row" data-kb-job-detail data-job-id="${escapeHtml(job.id)}"><span>${statusBadge(job.status)}</span><span class="mono">${escapeHtml(job.id)}</span><span class="mono cell-ellipsis">${escapeHtml(job.kb)}</span><span>${escapeHtml(triggerLabel(job.trigger))}</span><span class="mono">${escapeHtml(job.duration)}</span><span>${escapeHtml(timeLabel(job.started))}</span><span class="row-actions"><button class="icon-button" type="button" data-act="view" title="${t('common.viewDetails')}" aria-label="${t('common.viewDetails')}"><i data-lucide="eye"></i></button></span></div>`
+      ).join('') || `<div class="data-row"><span class="muted">${t('knowledge.detail.noTasks')}</span></div>`;
 
       const embedSelect = document.getElementById('kbDefaultEmbedding');
       if (embedSelect && kb.embedding && kb.embedding !== '--') embedSelect.value = kb.embedding;
@@ -2808,7 +3810,7 @@
         <div class="data-row activity-row">
           <span>${statusBadge(item.status)}</span>
           <span class="mono">${escapeHtml(item.id)}</span>
-          <span class="cell-ellipsis">${escapeHtml(item.message)}</span>
+          <span class="cell-ellipsis">${escapeHtml(activityMessage(item))}</span>
           <span class="mono muted">${agoLabel(item.tsSeconds)}</span>
         </div>`).join('');
     }
@@ -2824,11 +3826,11 @@
         </button>`).join('');
       const degraded = dataSources.filter(source => source.status !== 'ok').length;
       const badge = document.getElementById('healthDegraded');
-      if (badge) badge.innerHTML = `<span class="dot"></span>${degraded} ${currentLang === 'en' ? 'degraded' : '异常'}`;
+      if (badge) badge.innerHTML = `<span class="dot"></span>${t('dashboard.degradedCount', { count: degraded })}`;
     }
 
     function refreshLiveStamps(secondsAgo) {
-      const text = currentLang === 'en' ? `Live · updated ${secondsAgo}s ago` : `实时 · ${secondsAgo}秒前更新`;
+      const text = t('dashboard.liveUpdated', { seconds: secondsAgo });
       ['activityLive', 'healthLive'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = `<span class="dot ok"></span>${text}`;
@@ -2847,10 +3849,10 @@
         activityFeed.forEach(item => { item.tsSeconds += 3; });
         if (sinceEvent >= 12) {
           const samples = [
-            { status: 'succeeded', id: 'job_' + Math.floor(Math.random() * 60000 + 4096).toString(16), message: 'ingest completed for kb_hr_policies', tsSeconds: 1 },
-            { status: 'uploaded', id: 'file_' + Math.floor(Math.random() * 60000 + 4096).toString(16), message: 'new file uploaded and queued for binding', tsSeconds: 1 },
-            { status: 'partial', id: 'src_neo4j_hr', message: 'graph source latency spike during smoke', tsSeconds: 1 },
-            { status: 'config', id: 'src_live_http_benefits', message: 'connector cache ttl updated to 3600s', tsSeconds: 1 }
+            { status: 'succeeded', id: 'job_' + Math.floor(Math.random() * 60000 + 4096).toString(16), messageKey: 'activity.ingestComplete', tsSeconds: 1 },
+            { status: 'uploaded', id: 'file_' + Math.floor(Math.random() * 60000 + 4096).toString(16), messageKey: 'activity.newFileQueued', tsSeconds: 1 },
+            { status: 'partial', id: 'src_neo4j_hr', messageKey: 'activity.latencySpike', tsSeconds: 1 },
+            { status: 'config', id: 'src_live_http_benefits', messageKey: 'activity.cacheUpdated', tsSeconds: 1 }
           ];
           activityFeed.unshift(samples[Math.floor(Math.random() * samples.length)]);
           if (activityFeed.length > 8) activityFeed.pop();
@@ -2890,7 +3892,7 @@
 
     function formField(field, value) {
       const id = `srcf_${field.key}`;
-      const hint = field.hint ? `<span class="field-hint">${field.hint}</span>` : '';
+      const hint = field.hint ? `<span class="field-hint">${escapeHtml(dualLabel(field.hint))}</span>` : '';
       let control;
       if (field.type === 'select') {
         const opts = field.options.map(opt => `<option value="${escapeHtml(opt)}"${String(value) === String(opt) ? ' selected' : ''}>${escapeHtml(opt)}</option>`).join('');
@@ -2899,7 +3901,7 @@
         const checked = value === true || value === 'true' ? ' checked' : '';
         control = `<input type="checkbox" id="${id}" data-fkey="${field.key}"${checked} />`;
       } else if (field.type === 'textarea') {
-        control = `<textarea id="${id}" data-fkey="${field.key}" rows="3" placeholder="${escapeHtml(field.placeholder || '')}">${escapeHtml(value || '')}</textarea>`;
+        control = `<textarea id="${id}" data-fkey="${field.key}" rows="3" placeholder="${escapeHtml(dualLabel(field.placeholder || ''))}">${escapeHtml(value || '')}</textarea>`;
       } else {
         const inputType = field.type === 'number' ? 'number' : 'text';
         const cls = field.type === 'mono' ? ' class="mono"' : '';
@@ -2909,18 +3911,16 @@
           if (field.min !== undefined) extra += ` min="${field.min}"`;
           if (field.max !== undefined) extra += ` max="${field.max}"`;
         }
-        control = `<input id="${id}" data-fkey="${field.key}" type="${inputType}"${cls} placeholder="${escapeHtml(field.placeholder || '')}" value="${escapeHtml(value === undefined || value === null ? '' : value)}"${extra} />`;
+        control = `<input id="${id}" data-fkey="${field.key}" type="${inputType}"${cls} placeholder="${escapeHtml(dualLabel(field.placeholder || ''))}" value="${escapeHtml(value === undefined || value === null ? '' : value)}"${extra} />`;
       }
-      return `<div class="form-row${field.advanced ? ' advanced-field' : ''}"><label for="${id}">${field.label}</label><div class="field-control">${control}${hint}</div></div>`;
+      return `<div class="form-row${field.advanced ? ' advanced-field' : ''}"><label for="${id}">${escapeHtml(dualLabel(field.label))}</label><div class="field-control">${control}${hint}</div></div>`;
     }
 
     function renderKindOptions(selected) {
       return categoryOrder.map(cat => {
-        const parts = categoryLabels[cat].split(' / ');
-        const label = currentLang === 'en' ? parts[0] : parts[1];
         const opts = Object.keys(connectorTypes).filter(key => connectorTypes[key].category === cat)
           .map(key => `<option value="${key}"${key === selected ? ' selected' : ''}>${escapeHtml(connectorTypes[key].label)}</option>`).join('');
-        return `<optgroup label="${escapeHtml(label)}">${opts}</optgroup>`;
+        return `<optgroup label="${escapeHtml(categoryLabel(cat))}">${opts}</optgroup>`;
       }).join('');
     }
 
@@ -2928,13 +3928,13 @@
       const schemes = type.auth;
       const current = config.auth_scheme || schemes[0].value;
       const scheme = schemes.find(item => item.value === current) || schemes[0];
-      const opts = schemes.map(item => `<option value="${item.value}"${item.value === scheme.value ? ' selected' : ''}>${item.label}</option>`).join('');
-      let html = `<div class="form-row"><label for="srcAuthScheme">Auth scheme / 鉴权方式</label><div class="field-control"><select id="srcAuthScheme" data-akey="auth_scheme">${opts}</select></div></div>`;
+      const opts = schemes.map(item => `<option value="${item.value}"${item.value === scheme.value ? ' selected' : ''}>${escapeHtml(dualLabel(item.label))}</option>`).join('');
+      let html = `<div class="form-row"><label for="srcAuthScheme">${t('sources.authScheme')}</label><div class="field-control"><select id="srcAuthScheme" data-akey="auth_scheme">${opts}</select></div></div>`;
       if (scheme.user) {
-        html += `<div class="form-row"><label for="srcAuthUser">${scheme.userLabel || 'Username / 用户名'}</label><div class="field-control"><input class="mono" id="srcAuthUser" data-akey="username" placeholder="user" value="${escapeHtml(config.username || '')}" /></div></div>`;
+        html += `<div class="form-row"><label for="srcAuthUser">${escapeHtml(dualLabel(scheme.userLabel || t('sources.username')))}</label><div class="field-control"><input class="mono" id="srcAuthUser" data-akey="username" placeholder="user" value="${escapeHtml(config.username || '')}" /></div></div>`;
       }
       if (scheme.secret) {
-        html += `<div class="form-row"><label for="srcAuthSecret">${scheme.secretLabel || 'Secret reference / 密钥引用'}</label><div class="field-control"><input class="mono" id="srcAuthSecret" data-akey="secret_ref" placeholder="vault://path or env var" value="${escapeHtml(config.secret_ref || '')}" /></div></div>`;
+        html += `<div class="form-row"><label for="srcAuthSecret">${escapeHtml(dualLabel(scheme.secretLabel || t('sources.secretReference')))}</label><div class="field-control"><input class="mono" id="srcAuthSecret" data-akey="secret_ref" placeholder="vault://path or env var" value="${escapeHtml(config.secret_ref || '')}" /></div></div>`;
       }
       return html;
     }
@@ -2998,7 +3998,7 @@
       const vis = visibleFields(type, eff);
       const basic = vis.filter(field => !field.advanced).map(field => formField(field, eff[field.key])).join('');
       const advanced = vis.filter(field => field.advanced).map(field => formField(field, eff[field.key])).join('');
-      document.getElementById('srcConnFields').innerHTML = basic + (advanced ? `<details class="advanced-group"><summary>Advanced / 高级</summary>${advanced}</details>` : '');
+      document.getElementById('srcConnFields').innerHTML = basic + (advanced ? `<details class="advanced-group"><summary>${t('sources.advanced')}</summary>${advanced}</details>` : '');
       document.getElementById('srcAuthFields').innerHTML = renderAuthFields(type, config);
       refreshIcons();
       applyLocale(document.getElementById('sourceDrawer'));
@@ -3024,9 +4024,9 @@
       document.getElementById('srcName').value = cfg.display_name || '';
       document.getElementById('srcWeight').value = src && src.weight !== undefined ? src.weight : '1.0';
       const result = document.getElementById('healthResult');
-      result.textContent = currentLang === 'en' ? 'Not run yet' : '尚未检测';
+      result.textContent = t('sources.notRun');
       result.className = 'muted';
-      document.getElementById('sourceDrawerTitle').textContent = src ? 'Edit data source / 编辑数据源' : 'New data source / 新建数据源';
+      document.getElementById('sourceDrawerTitle').textContent = src ? t('sources.drawer.edit') : t('sources.drawer.new');
       renderSourceForm(kind, cfg);
       openLayer(drawerEl, trigger, '#srcKind');
       applyLocale(drawerEl);
@@ -3035,23 +4035,23 @@
     function runHealthTest() {
       const result = document.getElementById('healthResult');
       result.className = 'muted';
-      result.textContent = currentLang === 'en' ? 'Testing…' : '检测中…';
+      result.textContent = t('sources.testing');
       const kind = document.getElementById('srcKind').value;
       const category = (connectorTypes[kind] || {}).category || 'live';
       setTimeout(() => {
         const ms = Math.floor(Math.random() * 160 + 40);
         if (Math.random() <= 0.2) {
-          result.innerHTML = `<span class="badge err"><span class="dot"></span>error</span> <span class="muted">connection refused</span>`;
+          result.innerHTML = `<span class="badge err"><span class="dot"></span>${statusLabel('error')}</span> <span class="muted">${t('sources.connectionRefused')}</span>`;
           return;
         }
         const detail = {
-          vector: `collection reachable · ${Math.floor(Math.random() * 40) + 5}k points`,
-          relational: `connected · ${Math.floor(Math.random() * 12) + 2} tables`,
-          search: `cluster green · ${(Math.random() * 2 + 0.3).toFixed(1)}M docs`,
-          graph: 'bolt handshake ok',
-          live: `200 OK · ${Math.floor(Math.random() * 8) + 1} tools`
+          vector: t('sources.health.vector', { count: Math.floor(Math.random() * 40) + 5 }),
+          relational: t('sources.health.relational', { count: Math.floor(Math.random() * 12) + 2 }),
+          search: t('sources.health.search', { count: (Math.random() * 2 + 0.3).toFixed(1) }),
+          graph: t('sources.health.graph'),
+          live: t('sources.health.live', { count: Math.floor(Math.random() * 8) + 1 })
         }[category] || '200 OK';
-        result.innerHTML = `<span class="badge ok"><span class="dot"></span>ok</span> <span class="mono">${ms} ms</span> <span class="muted">${escapeHtml(detail)}</span>`;
+        result.innerHTML = `<span class="badge ok"><span class="dot"></span>${statusLabel('ok')}</span> <span class="mono">${ms} ms</span> <span class="muted">${escapeHtml(detail)}</span>`;
       }, 700);
     }
 
@@ -3084,7 +4084,7 @@
       closeLayer(document.getElementById('sourceDrawer'));
       sourcePage = 1;
       renderSources();
-      showToast(editingSourceId ? 'Source updated' : 'Source created', `${editingSourceId || id} saved to this tenant.`);
+      showToast(editingSourceId ? t('toast.sourceSaved.title.updated') : t('toast.sourceSaved.title.created'), t('toast.sourceSaved.body', { id: editingSourceId || id }));
       editingSourceId = null;
     }
 
@@ -3105,7 +4105,7 @@
         });
       }
       walk(parsed);
-      if (invalid.length) throw new Error(`Unsupported operator: ${[...new Set(invalid)].join(', ')}`);
+      if (invalid.length) throw new Error(t('play.unsupportedOperator', { operators: [...new Set(invalid)].join(', ') }));
       return parsed;
     }
 
@@ -3119,13 +4119,13 @@
       try {
         const resolved = buildResolvedFilter();
         document.getElementById('resolvedFilter').textContent = JSON.stringify(resolved, null, 2);
-        validation.textContent = currentLang === 'en' ? 'Resolved filter includes the mandatory tenant partition.' : 'Resolved filter 已注入强制 tenant 分区。';
+        validation.textContent = t('play.resolvedOk');
         validation.classList.remove('error');
         return resolved;
       } catch (error) {
         validation.textContent = error.message;
         validation.classList.add('error');
-        document.getElementById('resolvedFilter').textContent = currentLang === 'en' ? 'Invalid DSL.' : 'DSL 无效。';
+        document.getElementById('resolvedFilter').textContent = t('play.resolvedInvalid');
         return null;
       }
     }
@@ -3134,6 +4134,7 @@
       const selectedKbs = getKbChips();
       const topK = Number(document.getElementById('topK').value || 8);
       const resolvedFilter = updateResolvedFilter();
+      const switches = document.querySelectorAll('[data-switch]');
       const includeAll = !selectedKbs.length;
       const results = baseResults
         .filter(result => includeAll || selectedKbs.includes(result.source.knowledge_id) || (selectedKbs.includes('kb_hr_policies') && result.source.knowledge_id === 'kb_hr_media'))
@@ -3146,8 +4147,8 @@
           query: document.getElementById('queryInput').value,
           top_k: topK,
           filters: resolvedFilter,
-          rerank: document.querySelector('[aria-label="Toggle rerank"]').classList.contains('on'),
-          multi_query: document.querySelector('[aria-label="Toggle multi-query"]').classList.contains('on'),
+          rerank: switches[0]?.classList.contains('on') || false,
+          multi_query: switches[1]?.classList.contains('on') || false,
           fusion_mode: document.getElementById('fusionMode').value
         },
         results,
@@ -3160,32 +4161,33 @@
     function renderDiagnostics(response, phase = 'idle') {
       if (phase === 'idle') {
         diagnosticsBody.innerHTML = `
-          <div class="empty-state" style="min-height:180px;padding:20px"><strong>No sources queried yet</strong><span>Run retrieve to see one row per knowledge_id/source pair.</span></div>
-          <button class="button secondary full" type="button" style="margin-top:18px" id="copyResponse"><i data-lucide="copy"></i>Copy response</button>`;
-        document.getElementById('copyResponse').addEventListener('click', () => copyText(JSON.stringify(currentResponse || buildResponse(), null, 2), 'Response copied'));
+          <div class="empty-state" style="min-height:180px;padding:20px"><strong>${t('play.noSourcesTitle')}</strong><span>${t('play.noSourcesBody')}</span></div>
+          <button class="button secondary full" type="button" style="margin-top:18px" id="copyResponse"><i data-lucide="copy"></i>${t('common.copyResponse')}</button>`;
+        document.getElementById('copyResponse').addEventListener('click', () => copyText(JSON.stringify(currentResponse || buildResponse(), null, 2), t('common.responseCopied')));
         refreshIcons();
         applyLocale(diagnosticsBody);
         return;
       }
       const timings = phase === 'running'
-        ? { embed: '...', fanout: 'running', fuse: '--', rerank: '--' }
+        ? { embed: '...', fanout: statusLabel('running'), fuse: '--', rerank: '--' }
         : { embed: '12 ms', fanout: '118 ms', fuse: '2 ms', rerank: response.request.rerank ? '14 ms' : '--' };
       const rows = response.sources_status.map(source => `
         <div class="diag-row">
-          <span class="diag-source"><span class="dot ${statusClass[source.status] || 'idle'}"></span><span class="mono">${escapeHtml(source.knowledge_id)} / ${escapeHtml(source.backend)}</span>${source.status !== 'ok' ? `<span class="badge ${statusClass[source.status]}">${escapeHtml(source.status)}</span>` : ''}</span>
-          <span class="mono muted">${phase === 'running' ? 'pending' : `${source.took_ms} ms`}</span>
+          <span class="diag-source"><span class="dot ${statusClass[source.status] || 'idle'}"></span><span class="mono">${escapeHtml(source.knowledge_id)} / ${escapeHtml(source.backend)}</span>${source.status !== 'ok' ? `<span class="badge ${statusClass[source.status]}">${escapeHtml(statusLabel(source.status))}</span>` : ''}</span>
+          <span class="mono muted">${phase === 'running' ? statusLabel('pending') : `${source.took_ms} ms`}</span>
         </div>`).join('');
+      const partialValue = phase === 'running' ? statusLabel('pending') : (response.partial ? t('play.partial') : statusLabel('ok'));
       diagnosticsBody.innerHTML = `
         ${rows}
-        <div style="margin:18px 0"><span class="mono" style="color:${response.partial ? 'var(--color-warning-text)' : 'var(--color-success-text)'}">partial: ${phase === 'running' ? 'pending' : response.partial}</span></div>
+        <div style="margin:18px 0"><span class="mono" style="color:${response.partial ? 'var(--color-warning-text)' : 'var(--color-success-text)'}">${t('play.partial')}: ${partialValue}</span></div>
         <dl class="kv-list">
           <div class="kv"><dt>embed</dt><dd>${timings.embed}</dd></div>
           <div class="kv"><dt>fanout</dt><dd>${timings.fanout}</dd></div>
           <div class="kv"><dt>fuse</dt><dd>${timings.fuse}</dd></div>
           <div class="kv"><dt>rerank</dt><dd>${timings.rerank}</dd></div>
         </dl>
-        <button class="button secondary full" type="button" style="margin-top:18px" id="copyResponse"><i data-lucide="copy"></i>Copy response</button>`;
-      document.getElementById('copyResponse').addEventListener('click', () => copyText(JSON.stringify(currentResponse || response, null, 2), 'Response copied'));
+        <button class="button secondary full" type="button" style="margin-top:18px" id="copyResponse"><i data-lucide="copy"></i>${t('common.copyResponse')}</button>`;
+      document.getElementById('copyResponse').addEventListener('click', () => copyText(JSON.stringify(currentResponse || response, null, 2), t('common.responseCopied')));
       refreshIcons();
       applyLocale(diagnosticsBody);
     }
@@ -3197,8 +4199,8 @@
         return;
       }
       const degraded = response.sources_status.find(source => source.status !== 'ok');
-      const label = degraded ? `${degraded.knowledge_id}.${degraded.backend} ${degraded.status}` : 'source degraded';
-      slot.innerHTML = `<div class="partial-banner"><i data-lucide="alert-triangle"></i>Partial: ${escapeHtml(label)}</div>`;
+      const label = degraded ? `${degraded.knowledge_id}.${degraded.backend} ${statusLabel(degraded.status)}` : t('play.sourceDegraded');
+      slot.innerHTML = `<div class="partial-banner"><i data-lucide="alert-triangle"></i>${t('play.partial')}: ${escapeHtml(label)}</div>`;
       refreshIcons();
     }
 
@@ -3216,7 +4218,7 @@
                 <span class="mono-chip id">${escapeHtml(result.source.knowledge_id)}</span>
               </div>
               <p class="result-content">${escapeHtml(result.content)}</p>
-              <div class="provenance"><span class="mono">${escapeHtml(result.source.chunk_id)}</span><button class="icon-button" type="button" data-copy="${escapeHtml(result.source.chunk_id)}" aria-label="Copy ${escapeHtml(result.source.chunk_id)}"><i data-lucide="copy"></i></button><span class="filter-chip">${escapeHtml(result.metadata.domain)}</span><span class="filter-chip">${escapeHtml(result.metadata.lang)}</span></div>
+              <div class="provenance"><span class="mono">${escapeHtml(result.source.chunk_id)}</span><button class="icon-button" type="button" data-copy="${escapeHtml(result.source.chunk_id)}" aria-label="${escapeHtml(t('common.copyResponse'))} ${escapeHtml(result.source.chunk_id)}"><i data-lucide="copy"></i></button><span class="filter-chip">${escapeHtml(result.metadata.domain)}</span><span class="filter-chip">${escapeHtml(result.metadata.lang)}</span></div>
             </div>
           </article>`;
       }).join('');
@@ -3228,7 +4230,7 @@
       document.getElementById('partialBannerSlot').innerHTML = '';
       resultList.innerHTML = response.sources_status.map((source, index) => `
         <div class="source-progress" id="sourceProgress${index}">
-          <div class="source-head"><span class="chip-group"><span class="backend-chip">${escapeHtml(source.backend)}</span><span class="mono-chip id">${escapeHtml(source.knowledge_id)}</span></span><span class="mono muted">pending</span></div>
+          <div class="source-head"><span class="chip-group"><span class="backend-chip">${escapeHtml(source.backend)}</span><span class="mono-chip id">${escapeHtml(source.knowledge_id)}</span></span><span class="mono muted">${statusLabel('pending')}</span></div>
           <div class="skeleton" style="width:94%;height:18px"></div>
           <div class="skeleton" style="width:68%;height:18px"></div>
         </div>`).join('');
@@ -3247,7 +4249,7 @@
         node.classList.add('error');
         node.innerHTML = `
           <div class="source-head"><span class="chip-group"><span class="dot warn"></span><span class="mono">${escapeHtml(source.knowledge_id)} / ${escapeHtml(source.backend)}</span></span><span class="mono muted">${source.took_ms} ms</span></div>
-          <div>Timeout remains visible so the coverage gap is not hidden.</div>`;
+          <div>${t('play.timeoutVisible')}</div>`;
       }
     }
 
@@ -3261,9 +4263,9 @@
         item.setAttribute('aria-selected', item.dataset.mode === 'visual' ? 'true' : 'false');
       });
       button.disabled = true;
-      button.querySelector('span').textContent = 'Running... / 运行中';
-      document.getElementById('resultCount').textContent = 'loading';
-      document.getElementById('totalMs').textContent = 'fan-out...';
+      button.querySelector('span').textContent = t('play.running');
+      document.getElementById('resultCount').textContent = t('play.loading');
+      document.getElementById('totalMs').textContent = t('play.fanout');
       renderProgressBlocks(currentResponse);
       renderDiagnostics(currentResponse, 'running');
       currentResponse.sources_status.forEach((source, index) => {
@@ -3271,8 +4273,8 @@
       });
       setTimeout(() => {
         button.disabled = false;
-        button.querySelector('span').textContent = 'Run retrieve / 运行检索';
-        document.getElementById('resultCount').textContent = `${currentResponse.results.length} results`;
+        button.querySelector('span').textContent = t('play.run');
+        document.getElementById('resultCount').textContent = t('play.resultsCount', { count: currentResponse.results.length });
         document.getElementById('totalMs').textContent = `${currentResponse.took_ms} ms`;
         renderPartialBanner(currentResponse);
         renderResultCards(currentResponse);
@@ -3284,19 +4286,19 @@
 
     function renderJobs() {
       const status = document.getElementById('jobStatusFilter').value;
-      const filtered = jobs.filter(job => status === 'all statuses' || job.status === status);
+      const filtered = jobs.filter(job => status === 'all' || job.status === status);
       const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
       if (jobPage > pageCount) jobPage = pageCount;
       const visible = filtered.slice((jobPage - 1) * PAGE_SIZE, jobPage * PAGE_SIZE);
       document.getElementById('jobRows').innerHTML = visible.map(job => `
-        <div class="data-row job-row" role="row" tabindex="0" data-job-detail data-job-id="${job.id}" data-status="${job.status}" aria-label="Open ${job.id} job detail">
-          <span><span class="mobile-label">Status</span>${statusBadge(job.status)}${job.status === 'queued' || job.status === 'running' ? `<div class="job-progress" aria-label="progress ${job.progress}%"><span style="width:${job.progress}%"></span></div>` : ''}</span>
+        <div class="data-row job-row" role="row" tabindex="0" data-job-detail data-job-id="${job.id}" data-status="${job.status}" aria-label="${escapeHtml(t('common.viewDetails'))} ${escapeHtml(job.id)}">
+          <span><span class="mobile-label">${t('table.status')}</span>${statusBadge(job.status)}${job.status === 'queued' || job.status === 'running' ? `<div class="job-progress" aria-label="progress ${job.progress}%"><span style="width:${job.progress}%"></span></div>` : ''}</span>
           <span><span class="mobile-label">job_id</span><span class="mono">${escapeHtml(job.id)}</span></span>
           <span><span class="mobile-label">knowledge_id</span><span class="mono cell-ellipsis" title="${escapeHtml(job.kb)}">${escapeHtml(job.kb)}</span></span>
-          <span class="cell-ellipsis"><span class="mobile-label">Trigger</span>${escapeHtml(job.trigger)}</span>
-          <span><span class="mobile-label">Dur</span><span class="mono">${escapeHtml(job.duration)}</span></span>
-          <span><span class="mobile-label">Started</span>${escapeHtml(job.started)}</span>
-          ${rowActions([iconAction('eye', currentLang === 'en' ? 'View details' : '查看详情', 'view')])}
+          <span class="cell-ellipsis"><span class="mobile-label">${t('table.trigger')}</span>${escapeHtml(triggerLabel(job.trigger))}</span>
+          <span><span class="mobile-label">${t('table.duration')}</span><span class="mono">${escapeHtml(job.duration)}</span></span>
+          <span><span class="mobile-label">${t('table.started')}</span>${escapeHtml(timeLabel(job.started))}</span>
+          ${rowActions([iconAction('eye', t('common.viewDetails'), 'view')])}
         </div>`).join('');
       renderPagination('jobPager', { total: filtered.length, page: jobPage, pageSize: PAGE_SIZE, onChange: page => { jobPage = page; renderJobs(); } });
       refreshIcons();
@@ -3310,17 +4312,17 @@
       document.getElementById('jobDetailId').textContent = job.id;
       document.getElementById('jobDetailKb').textContent = job.kb;
       document.getElementById('jobDetailStatus').className = `badge ${statusClass[job.status] || 'idle'}`;
-      document.getElementById('jobDetailStatus').innerHTML = `<span class="dot"></span>${escapeHtml(job.status)}`;
+      document.getElementById('jobDetailStatus').innerHTML = `<span class="dot"></span>${escapeHtml(statusLabel(job.status))}`;
       const running = job.status === 'queued' || job.status === 'running';
       document.getElementById('jobStageRows').innerHTML = `
-        <div class="data-row activity-row"><span>${statusBadge(job.status === 'queued' ? 'queued' : 'succeeded')}</span><span class="mono">${job.kb}</span><span>fetch selected files and indexed sources ${running ? 'in progress' : 'completed'}</span><span class="mono">${running ? '--' : '320 ms'}</span></div>
-        <div class="data-row activity-row"><span>${statusBadge(job.status === 'failed' ? 'failed' : (running ? 'running' : 'succeeded'))}</span><span class="mono">${job.status === 'failed' ? '28 failed' : job.counts}</span><span>${job.status === 'failed' ? 'embedding provider returned 429' : 'parse, chunk, embed, upsert pipeline'}</span><span class="mono">${job.duration}</span></div>`;
+        <div class="data-row activity-row"><span>${statusBadge(job.status === 'queued' ? 'queued' : 'succeeded')}</span><span class="mono">${job.kb}</span><span>${t('jobs.fetchStage', { state: running ? t('jobs.stageInProgress') : t('jobs.stageCompleted') })}</span><span class="mono">${running ? '--' : '320 ms'}</span></div>
+        <div class="data-row activity-row"><span>${statusBadge(job.status === 'failed' ? 'failed' : (running ? 'running' : 'succeeded'))}</span><span class="mono">${job.status === 'failed' ? t('jobs.failedCount', { count: 28 }) : job.counts}</span><span>${job.status === 'failed' ? t('jobs.provider429') : t('jobs.pipeline')}</span><span class="mono">${job.duration}</span></div>`;
       document.getElementById('jobSummaryList').innerHTML = `
-        <div class="kv"><dt>fetched</dt><dd>${escapeHtml(job.counts.split('/')[0])}</dd></div>
-        <div class="kv"><dt>upserted</dt><dd>${escapeHtml(job.counts.split('/')[1] || '--')}</dd></div>
-        <div class="kv"><dt>skipped</dt><dd>${escapeHtml(job.counts.split('/')[2] || '--')}</dd></div>
-	        <div class="kv"><dt>failed</dt><dd>${escapeHtml(job.counts.split('/')[3] || '--')}</dd></div>
-	        <div class="kv"><dt>trigger</dt><dd>${escapeHtml(job.trigger)}</dd></div>`;
+        <div class="kv"><dt>${t('jobs.summary.fetched')}</dt><dd>${escapeHtml(job.counts.split('/')[0])}</dd></div>
+        <div class="kv"><dt>${t('jobs.summary.upserted')}</dt><dd>${escapeHtml(job.counts.split('/')[1] || '--')}</dd></div>
+        <div class="kv"><dt>${t('jobs.summary.skipped')}</dt><dd>${escapeHtml(job.counts.split('/')[2] || '--')}</dd></div>
+        <div class="kv"><dt>${t('jobs.summary.failed')}</dt><dd>${escapeHtml(job.counts.split('/')[3] || '--')}</dd></div>
+        <div class="kv"><dt>${t('jobs.summary.trigger')}</dt><dd>${escapeHtml(triggerLabel(job.trigger))}</dd></div>`;
       document.getElementById('jobLogs').textContent = job.logs;
       showPage('jobDetail', { context: { activeKbId: job.kb, activeJobId: job.id } });
       refreshIcons();
@@ -3328,11 +4330,10 @@
 
     function startKbIngest(kbId, sel) {
       const kb = knowledgeBases.find(item => item.id === kbId);
-      const en = currentLang === 'en';
       const files = sel && sel.files ? sel.files : (kb ? kbFiles(kbId).filter(file => file.status === 'success').map(file => file.id) : []);
       const sources = sel && sel.sources ? sel.sources : (kb ? kb.sources.filter(id => { const s = dataSources.find(item => item.id === id); return s && connectorTypes[s.kind] && connectorTypes[s.kind].ingested; }) : []);
       if (!files.length && !sources.length) {
-        showToast('Nothing to ingest', en ? `${kbId} has no files or ingestible sources.` : `${kbId} 没有可导入的文件或数据源。`, 'warning');
+        showToastKey('toast.nothingIngest.title', 'toast.nothingIngest.body', { kbId }, 'warning');
         return;
       }
       const liveCount = kb ? Math.max(0, kb.sources.length - sources.length) : 0;
@@ -3340,10 +4341,10 @@
       const fetched = files.length || sources.length;
       jobs.unshift({ id: jobId, status: 'queued', kb: kbId || 'unknown', trigger: 'upload', counts: `${fetched}/--/--/--`, duration: '--', started: 'now', progress: 8, logs: `job status=queued kb=${kbId} source=manual\nselected_files=${files.length} ingest_sources=${sources.length} live_sources=${liveCount} (queried in place, skipped by ingest)` });
       const statusFilter = document.getElementById('jobStatusFilter');
-      if (statusFilter) statusFilter.value = 'all statuses';
+      if (statusFilter) statusFilter.value = 'all';
       renderJobs();
       showPage('jobs', { resetContext: true });
-      showToast('Ingest task queued', en ? `${jobId} queued for ${kbId}. Live connectors are skipped by ingest.` : `${jobId} 已入队（${kbId}）。实时连接器不参与导入。`);
+      showToastKey('toast.ingestQueued.title', 'toast.ingestQueued.body', { jobId, kbId });
       setTimeout(() => {
         const job = jobs.find(item => item.id === jobId);
         if (job && job.status === 'queued') {
@@ -3372,6 +4373,71 @@
           if (currentDetailKb === kbId) renderKbDetail(kbId);
         }
       }, 2600);
+    }
+
+    function refreshPlaygroundLocale() {
+      const button = document.getElementById('runRetrieve');
+      if (button) button.querySelector('span').textContent = button.disabled ? t('play.running') : t('play.run');
+      const activeMode = document.querySelector('#resultToggle button.active')?.dataset.mode || 'visual';
+      if (hasRunRetrieve && currentResponse) {
+        document.getElementById('resultCount').textContent = t('play.resultsCount', { count: currentResponse.results.length });
+        document.getElementById('totalMs').textContent = `${currentResponse.took_ms} ms`;
+        if (activeMode === 'json') {
+          resultEmpty.hidden = true;
+          resultList.innerHTML = `<pre class="code-block">${escapeHtml(JSON.stringify(currentResponse, null, 2))}</pre>`;
+        } else {
+          renderPartialBanner(currentResponse);
+          renderResultCards(currentResponse);
+        }
+        renderDiagnostics(currentResponse, 'complete');
+        return;
+      }
+      currentResponse = buildResponse();
+      document.getElementById('resultCount').textContent = t('play.ready');
+      document.getElementById('totalMs').textContent = t('play.notRun');
+      document.getElementById('partialBannerSlot').innerHTML = '';
+      resultList.innerHTML = '';
+      resultEmpty.hidden = false;
+      renderDiagnostics(currentResponse, 'idle');
+    }
+
+    function refreshActiveLayerLocale() {
+      if (activeLayer === sourceDrawer) {
+        const kindSelect = document.getElementById('srcKind');
+        const kind = kindSelect.value;
+        const config = readDrawerConfig();
+        kindSelect.innerHTML = renderKindOptions(kind);
+        kindSelect.value = kind;
+        document.getElementById('sourceDrawerTitle').textContent = editingSourceId ? t('sources.drawer.edit') : t('sources.drawer.new');
+        renderSourceForm(kind, config);
+        refreshHealthResultLocale();
+        applyLocale(sourceDrawer);
+      } else if (activeLayer === modal) {
+        document.getElementById('kbModalTitle').textContent = editingKbId ? t('modal.kb.edit') : t('modal.kb.create');
+        renderKbSelections();
+        applyLocale(modal);
+      } else if (activeLayer === drawer) {
+        applyLocale(drawer);
+      }
+    }
+
+    function refreshLocalizedViews() {
+      renderSources();
+      renderFiles();
+      renderJobs();
+      renderKnowledgeBases();
+      renderActivity();
+      renderSourceHealth();
+      if (currentDetailKb && appState.page === 'detail') renderKbDetail(currentDetailKb);
+      if (appState.page === 'jobDetail' && appState.activeJobId) {
+        const job = jobs.find(item => item.id === appState.activeJobId);
+        if (job) renderJobDetail(job);
+      }
+      refreshPlaygroundLocale();
+      updatePreview();
+      refreshLiveStamps(activityFeed.length ? activityFeed[0].tsSeconds : 0);
+      refreshActiveLayerLocale();
+      applyLocale();
     }
 
     navButtons.forEach(button => button.addEventListener('click', () => showPage(button.dataset.page, { resetContext: true })));
@@ -3407,35 +4473,25 @@
       refreshIcons();
     });
 
-    document.getElementById('docsButton').addEventListener('click', () => showToast('Docs link', 'Prototype only: this would open API and operator documentation.', 'warning'));
-    document.getElementById('notifyButton').addEventListener('click', () => showToast('Source alerts', 'Some data sources need operator action. Open Data Sources to review.', 'warning'));
+    document.getElementById('docsButton').addEventListener('click', () => showToastKey('toast.docs.title', 'toast.docs.body', {}, 'warning'));
+    document.getElementById('notifyButton').addEventListener('click', () => showToastKey('toast.alerts.title', 'toast.alerts.body', {}, 'warning'));
     document.getElementById('languageToggle').addEventListener('click', event => {
       const button = event.target.closest('button');
       if (!button) return;
       currentLang = button.dataset.lang === 'en' ? 'en' : 'zh';
-      applyLocale();
-      updateResolvedFilter();
-      renderSources();
-      renderFiles();
-      renderJobs();
-      renderKnowledgeBases();
-      renderActivity();
-      renderSourceHealth();
-      if (currentDetailKb && appState.page === 'detail') renderKbDetail(currentDetailKb);
-      updatePreview();
-      refreshLiveStamps(activityFeed.length ? activityFeed[0].tsSeconds : 0);
-      showToast('Language toggled', currentLang === 'en' ? 'English chrome selected.' : '中文界面已选择。');
+      refreshLocalizedViews();
+      showToastKey('toast.language.title', 'toast.language.body');
     });
     document.getElementById('usageToggle').addEventListener('click', event => {
       const button = event.target.closest('button');
       if (!button) return;
       document.querySelectorAll('#usageToggle button').forEach(item => item.classList.toggle('active', item === button));
-      showToast('Usage window changed', `Usage details are now showing ${button.textContent}.`);
+      showToastKey('toast.usage.title', 'toast.usage.body', { window: button.textContent });
     });
 
     document.getElementById('densityToggle').addEventListener('click', () => {
       document.getElementById('kbTable').classList.toggle('dense');
-      showToast('Table density changed', 'KB list row height toggled between default and dense.');
+      showToastKey('toast.density.title', 'toast.density.body');
     });
     document.querySelectorAll('[data-filter]').forEach(filter => filter.addEventListener('click', () => {
       document.querySelectorAll('[data-filter]').forEach(item => item.classList.toggle('active-filter', item === filter));
@@ -3454,7 +4510,7 @@
         renderKnowledgeBases();
         updateDashboardKpis();
         renderBreadcrumb();
-        showToast('Knowledge base removed', `${row.dataset.kbId} deleted from this tenant.`, 'warning');
+        showToastKey('toast.kbRemoved.title', 'toast.kbRemoved.body', { id: row.dataset.kbId }, 'warning');
         return;
       }
       appState.activeKbTab = 'overview';
@@ -3466,7 +4522,7 @@
     document.getElementById('sourceSearch').addEventListener('input', () => { sourcePage = 1; renderSources(); });
     document.getElementById('sourceStatusFilter').addEventListener('change', () => { sourcePage = 1; renderSources(); });
     document.getElementById('sourceKindFilter').addEventListener('change', () => { sourcePage = 1; renderSources(); });
-    document.getElementById('testSources').addEventListener('click', () => showToast('Smoke test started', 'All data sources are being checked inside the active tenant.'));
+    document.getElementById('testSources').addEventListener('click', () => showToastKey('toast.smoke.title', 'toast.smoke.body'));
     document.getElementById('newSource').addEventListener('click', event => openSourceDrawer(null, event.currentTarget));
     document.getElementById('sourceRows').addEventListener('click', event => {
       const row = event.target.closest('[data-source-id]');
@@ -3484,11 +4540,11 @@
         renderKnowledgeBases();
         renderBreadcrumb();
         if (currentDetailKb && affectedKbs.some(kb => kb.id === currentDetailKb)) renderKbDetail(currentDetailKb);
-        let body = `${removedId} deleted from this tenant.`;
-        if (affectedKbs.length) body += ` Unbound from ${affectedKbs.length} knowledge base${affectedKbs.length > 1 ? 's' : ''}.`;
-        showToast('Source removed', body, 'warning');
+        let body = t('toast.sourceRemoved.body', { id: removedId });
+        if (affectedKbs.length) body += ` ${t('toast.sourceRemoved.bound', { count: affectedKbs.length })}`;
+        showToast(t('toast.sourceRemoved.title'), body, 'warning');
         if (emptiedKbs.length) {
-          showToast('Knowledge base has no sources', `${emptiedKbs.map(kb => kb.id).join(', ')} now ${emptiedKbs.length > 1 ? 'have' : 'has'} no bound sources.`, 'warning');
+          showToastKey('toast.kbNoSources.title', 'toast.kbNoSources.body', { ids: emptiedKbs.map(kb => kb.id).join(', ') }, 'warning');
         }
         return;
       }
@@ -3535,12 +4591,12 @@
       });
       renderFiles();
       renderKbSelections();
-      showToast('Files queued', `${files.length} file(s) added to this tenant workspace.`);
+      showToastKey('toast.filesQueued.title', 'toast.filesQueued.body', { count: files.length });
       event.target.value = '';
     });
     document.getElementById('fileSearch').addEventListener('input', () => { filePage = 1; renderFiles(); });
     document.getElementById('fileStatusFilter').addEventListener('change', () => { filePage = 1; renderFiles(); });
-    document.getElementById('reprocessFiles').addEventListener('click', () => showToast('Reprocess queued', 'Selected file parser and embedding jobs would be queued.', 'warning'));
+    document.getElementById('reprocessFiles').addEventListener('click', () => showToastKey('toast.reprocess.title', 'toast.reprocess.body', {}, 'warning'));
     document.getElementById('fileRows').addEventListener('click', event => {
       const row = event.target.closest('[data-file-id]');
       if (!row) return;
@@ -3552,7 +4608,7 @@
         renderFiles();
         renderKbSelections();
         renderBreadcrumb();
-        showToast('File deleted', `${row.dataset.fileId} removed from this tenant workspace.`, 'warning');
+        showToastKey('toast.fileDeleted.title', 'toast.fileDeleted.body', { id: row.dataset.fileId }, 'warning');
         return;
       }
       if (file) {
@@ -3560,7 +4616,13 @@
         appState.activeFileId = file.id;
         appState.activeSourceId = null;
         renderBreadcrumb();
-        showToast('File preview', `${file.name} · ${file.type} · ${file.size} · status ${file.status}${file.bound !== '--' ? ' · bound to ' + file.bound : ''}.`);
+        showToastKey('toast.filePreview.title', 'toast.filePreview.body', {
+          name: file.name,
+          type: file.type,
+          size: file.size,
+          status: statusLabel(file.status),
+          bound: file.bound !== '--' ? t('toast.filePreview.bound', { bound: file.bound }) : ''
+        });
       }
     });
 
@@ -3589,7 +4651,7 @@
     document.getElementById('testInPlayground').addEventListener('click', () => {
       const kbId = currentDetailKb || appState.activeKbId || 'kb_hr_policies';
       showPage('playground', { context: { activeKbId: kbId } });
-      showToast('Preloaded query context', `${kbId} is ready in the Playground.`);
+      showToastKey('toast.preload.title', 'toast.preload.body', { kbId });
     });
     document.getElementById('ingestButton').addEventListener('click', () => { if (currentDetailKb) startKbIngest(currentDetailKb); });
     document.getElementById('deleteKb').addEventListener('click', () => {
@@ -3602,7 +4664,7 @@
       renderKnowledgeBases();
       updateDashboardKpis();
       showPage('knowledge', { resetContext: true });
-      showToast('Knowledge base removed', `${id} deleted from this tenant.`, 'warning');
+      showToastKey('toast.kbRemoved.title', 'toast.kbRemoved.body', { id }, 'warning');
     });
 
     function openKbModal(kbId, trigger) {
@@ -3612,7 +4674,7 @@
       if (kbId) {
         const kb = knowledgeBases.find(item => item.id === kbId);
         if (kb) {
-          title.textContent = 'Edit Knowledge Base / 编辑知识库';
+          title.textContent = t('modal.kb.edit');
           document.getElementById('displayName').value = kb.name;
           idInput.value = kb.id;
           idInput.disabled = true;
@@ -3622,7 +4684,7 @@
           selectedFiles = kbFiles(kbId).map(file => file.id);
         }
       } else {
-        title.textContent = 'Create Knowledge Base / 新建知识库';
+        title.textContent = t('modal.kb.create');
         document.getElementById('displayName').value = '';
         idInput.value = '';
         idInput.disabled = false;
@@ -3654,10 +4716,9 @@
     });
     document.getElementById('kbForm').addEventListener('submit', event => {
       event.preventDefault();
-      const en = currentLang === 'en';
       const id = document.getElementById('knowledgeId').value.trim();
       const name = document.getElementById('displayName').value.trim() || id;
-      if (!id) { showToast('Missing knowledge_id', en ? 'Enter a knowledge_id before saving.' : '保存前请填写 knowledge_id。', 'error'); return; }
+      if (!id) { showToastKey('toast.missingKb.title', 'toast.missingKb.body', {}, 'error'); return; }
       const chosenSources = dataSources.filter(source => selectedSources.includes(source.id));
       const ingestSources = chosenSources.filter(source => connectorTypes[source.kind] && connectorTypes[source.kind].ingested);
       const willIngest = selectedFiles.length > 0 || ingestSources.length > 0;
@@ -3682,14 +4743,14 @@
         closeLayer(modal);
         renderKnowledgeBases();
         if (currentDetailKb === savedId) renderKbDetail(savedId);
-        showToast('Knowledge base updated', en ? `${savedId} updated with ${selectedFiles.length} files and ${selectedSources.length} sources.` : `${savedId} 已更新：${selectedFiles.length} 个文件、${selectedSources.length} 个数据源。`);
+        showToastKey('toast.kbUpdated.title', 'toast.kbUpdated.body', { id: savedId, files: selectedFiles.length, sources: selectedSources.length });
         selectedFiles = [];
         selectedSources = [];
         return;
       }
 
       if (knowledgeBases.some(kb => kb.id === id)) {
-        showToast('Duplicate knowledge_id', en ? `${id} already exists in this tenant.` : `${id} 已存在于当前租户。`, 'error');
+        showToastKey('toast.duplicateKb.title', 'toast.duplicateKb.body', { id }, 'error');
         return;
       }
 
@@ -3705,10 +4766,10 @@
       if (willIngest) {
         startKbIngest(id, { files: filesToIngest, sources: sourcesToIngest });
       } else {
-        showToast('Knowledge base ready', en ? `${id} created · live-only, no ingestion needed.` : `${id} 已创建 · 仅实时数据源，无需导入。`);
+        showToastKey('toast.kbReady.title', 'toast.kbReady.body', { id });
       }
     });
-    document.getElementById('copyRegistry').addEventListener('click', () => copyText(document.getElementById('registryPreview').textContent, 'Registry copied'));
+    document.getElementById('copyRegistry').addEventListener('click', () => copyText(document.getElementById('registryPreview').textContent, t('common.registryCopied')));
 
     document.getElementById('runRetrieve').addEventListener('click', runRetrieve);
     document.addEventListener('keydown', event => {
@@ -3745,25 +4806,26 @@
         const parsed = parseFilterDsl();
         editor.value = JSON.stringify(parsed, null, 2);
         updateResolvedFilter();
-        showToast('DSL formatted', 'Filter JSON is valid.');
+        showToastKey('toast.dslFormatted.title', 'toast.dslFormatted.body');
       } catch (error) {
         updateResolvedFilter();
-        showToast('Invalid filter DSL', error.message, 'error');
+        showToast(t('toast.invalidDsl.title'), error.message, 'error');
       }
     });
     document.getElementById('insertTemplate').addEventListener('click', () => {
       document.getElementById('filterDsl').value = '{\n  "$and": [\n    { "domain": "hr" },\n    { "updated_at": { "$gte": "2025-01-01" } }\n  ]\n}';
       updateResolvedFilter();
-      showToast('Template inserted', 'Updated filter DSL with a date predicate.');
+      showToastKey('toast.template.title', 'toast.template.body');
     });
     document.getElementById('addKbChip').addEventListener('click', () => {
       if (document.querySelector('[data-kb-chip="kb_media"]')) return;
       const chip = document.createElement('span');
       chip.className = 'mono-chip id';
       chip.dataset.kbChip = 'kb_media';
-      chip.innerHTML = 'kb_media <button class="icon-button" style="height:18px;width:18px" type="button" data-remove-chip aria-label="Remove kb_media"><i data-lucide="x"></i></button>';
+      chip.innerHTML = `kb_media <button class="icon-button" style="height:18px;width:18px" type="button" data-remove-chip aria-label="${escapeHtml(t('common.remove'))} kb_media"><i data-lucide="x"></i></button>`;
       document.getElementById('kbChips').appendChild(chip);
       refreshIcons();
+      refreshChipRemoveLabels();
       updateResolvedFilter();
     });
     document.getElementById('kbChips').addEventListener('click', event => {
@@ -3782,15 +4844,15 @@
       resultList.innerHTML = '';
       document.getElementById('partialBannerSlot').innerHTML = '';
       resultEmpty.hidden = false;
-      document.getElementById('resultCount').textContent = 'Ready';
-      document.getElementById('totalMs').textContent = 'not run';
+      document.getElementById('resultCount').textContent = t('play.ready');
+      document.getElementById('totalMs').textContent = t('play.notRun');
       renderDiagnostics(currentResponse, 'idle');
-      showToast('Request reset', 'Results cleared; sample request values remain visible.', 'warning');
+      showToastKey('toast.requestReset.title', 'toast.requestReset.body', {}, 'warning');
       applyLocale();
     });
     resultList.addEventListener('click', event => {
       const button = event.target.closest('[data-copy]');
-      if (button) copyText(button.dataset.copy, 'chunk_id copied', button);
+      if (button) copyText(button.dataset.copy, t('common.chunkCopied'), button);
     });
     document.getElementById('openJsonDrawer').addEventListener('click', event => {
       document.getElementById('rawJsonBlock').textContent = JSON.stringify(currentResponse || buildResponse(), null, 2);
@@ -3803,14 +4865,15 @@
     document.getElementById('jobStatusFilter').addEventListener('change', () => {
       jobPage = 1;
       renderJobs();
-      showToast('Task filter applied', document.getElementById('jobStatusFilter').value);
+      const value = document.getElementById('jobStatusFilter').value;
+      showToastKey('toast.taskFilter.title', 'toast.taskFilter.body', { status: value === 'all' ? t('common.allStatuses') : statusLabel(value) });
     });
     document.getElementById('retryJob').addEventListener('click', () => startKbIngest(currentDetailKb || (jobs[0] && jobs[0].kb) || (knowledgeBases[0] && knowledgeBases[0].id)));
-    document.getElementById('cancelJob').addEventListener('click', () => showToast('Cannot cancel', 'Only queued or running jobs can be cancelled.', 'warning'));
+    document.getElementById('cancelJob').addEventListener('click', () => showToastKey('toast.cancel.title', 'toast.cancel.body', {}, 'warning'));
     document.getElementById('toggleLogs').addEventListener('click', event => {
       const logs = document.getElementById('jobLogs');
       logs.hidden = !logs.hidden;
-      event.currentTarget.textContent = logs.hidden ? 'Expand' : 'Collapse';
+      event.currentTarget.textContent = logs.hidden ? t('jobs.expand') : t('jobs.collapse');
     });
 
     const saveTop = document.getElementById('saveSettings');
@@ -3822,11 +4885,11 @@
     function saveSettings() {
       saveTop.disabled = true;
       saveBottom.disabled = true;
-      showToast('Settings saved', `Tenant ${currentTenant} settings updated.`);
+      showToastKey('toast.settingsSaved.title', 'toast.settingsSaved.body', { tenant: currentTenant });
     }
     saveTop.addEventListener('click', saveSettings);
     saveBottom.addEventListener('click', saveSettings);
-    document.getElementById('resetSettings').addEventListener('click', () => showToast('Settings reset', 'Fields returned to tenant defaults.', 'warning'));
+    document.getElementById('resetSettings').addEventListener('click', () => showToastKey('toast.settingsReset.title', 'toast.settingsReset.body', {}, 'warning'));
     document.querySelectorAll('.settings-nav button').forEach(button => button.addEventListener('click', () => {
       document.querySelectorAll('.settings-nav button').forEach(item => item.classList.toggle('active', item === button));
       document.getElementById(button.dataset.settingsTarget)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
