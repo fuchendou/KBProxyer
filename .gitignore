@@ -1,0 +1,16 @@
+.DS_Store
+._*
+
+.env
+.env.*
+!.env.example
+
+.claude/
+
+node_modules/
+dist/
+build/
+.cache/
+
+*.log
+*.tmp
