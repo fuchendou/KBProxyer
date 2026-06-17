@@ -486,7 +486,8 @@
     .activity-row { grid-template-columns: 100px 120px 1fr 64px; }
     .health-row { grid-template-columns: 1fr 92px 72px; }
     .job-row { grid-template-columns: 112px 150px 1fr 120px 88px 120px 84px; }
-    .kb-row { grid-template-columns: minmax(180px,1.2fr) minmax(140px,180px) 92px 64px 76px 100px 104px 78px; }
+    .kb-row { grid-template-columns: minmax(180px,1.3fr) 96px 92px 64px 76px 100px 104px 78px; }
+    .source-count { display: inline-block; min-width: 2.5ch; text-align: left; }
     .src-summary { align-items: center; display: inline-flex; flex-wrap: nowrap; gap: 5px; min-width: 0; overflow: hidden; }
     .count-chip { align-items: center; background: var(--color-primary-subtle); border: 1px solid var(--color-primary-border); border-radius: 11px; color: var(--color-primary); display: inline-flex; flex: none; font-size: 11px; font-weight: 650; height: 20px; justify-content: center; min-width: 22px; padding: 0 7px; }
     .source-management-row { grid-template-columns: minmax(180px,1.05fr) 112px minmax(180px,1.35fr) 116px 104px 112px 84px; }
@@ -822,12 +823,20 @@
       border: 1px solid var(--color-border);
       border-radius: var(--radius-card);
       display: grid;
-      grid-template-columns: 400px minmax(560px, 1fr) 320px;
-      min-height: calc(100vh - 156px);
+      grid-template-areas:
+        "request results"
+        "request diagnostics";
+      grid-template-columns: minmax(320px, 360px) minmax(0, 1fr);
+      grid-template-rows: minmax(260px, 1fr) minmax(220px, 0.75fr);
+      height: calc(100vh - 164px);
+      min-height: 540px;
       overflow: hidden;
     }
     .pane { min-width: 0; overflow: auto; }
-    .pane.request, .pane.results { border-right: 1px solid var(--color-border); }
+    .pane.request { border-right: 1px solid var(--color-border); grid-area: request; }
+    .pane.results { grid-area: results; }
+    .pane.diagnostics { border-top: 1px solid var(--color-border); grid-area: diagnostics; }
+    #diagnosticsBody { display: grid; gap: 14px; }
     .pane-header {
       align-items: center;
       background: var(--color-bg-surface);
@@ -935,9 +944,24 @@
     .score.s2 { background: var(--color-score-heat-2); color: var(--color-text-primary); }
     .result-content { color: var(--color-text-primary); font-size: 14px; line-height: 1.55; margin: 0; }
     .provenance { align-items: center; color: var(--color-text-secondary); display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .diag-row { align-items: center; border-bottom: 1px solid var(--color-border-subtle); display: grid; gap: 8px; grid-template-columns: 1fr 68px; min-height: 44px; }
+    .diag-list { border: 1px solid var(--color-border); border-radius: var(--radius-card); overflow: hidden; }
+    .diag-row { align-items: center; border-bottom: 1px solid var(--color-border-subtle); display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr) 68px; min-height: 44px; padding: 0 12px; }
     .diag-row:last-child { border-bottom: 0; }
     .diag-source { align-items: center; display: flex; gap: 8px; min-width: 0; }
+    .diag-source .mono { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .diag-row > .mono:last-child { text-align: right; }
+    .diagnostic-summary {
+      align-items: center;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      display: flex;
+      justify-content: space-between;
+      min-height: 44px;
+      padding: 10px 12px;
+    }
+    .diagnostic-summary.ok { background: var(--color-success-subtle); border-color: #bbf7d0; color: var(--color-success-text); }
+    .diagnostic-summary.warn { background: var(--color-warning-subtle); border-color: #f3c680; color: var(--color-warning-text); }
+    .diagnostic-section-title { color: var(--color-text-secondary); font-size: 12px; font-weight: 700; margin-bottom: 8px; }
     .empty-state {
       align-content: center;
       color: var(--color-text-secondary);
@@ -1072,8 +1096,16 @@
     .drawer-body { height: calc(100% - 56px); overflow: auto; padding: 20px; }
     .toast-stack { display: grid; gap: 12px; position: fixed; right: 24px; top: 72px; width: 360px; z-index: 200; }
     body.drawer-open .toast-stack { right: min(760px, calc(100vw - 384px)); }
-    @media (min-width: 1181px) {
-      body.playground-active .toast-stack { right: 384px; }
+    body.playground-active .toast-stack { bottom: 24px; top: auto; }
+    @media (min-width: 1540px) {
+      .playground-shell {
+        grid-template-areas: "request results diagnostics";
+        grid-template-columns: 360px minmax(560px, 1fr) 300px;
+        grid-template-rows: minmax(0, 1fr);
+      }
+      .pane.results { border-left: 1px solid var(--color-border); border-right: 1px solid var(--color-border); }
+      .pane.request { border-right: 0; }
+      .pane.diagnostics { border-top: 0; }
     }
     .toast {
       background: var(--color-bg-surface);
@@ -1094,7 +1126,17 @@
 
     @media (max-width: 1180px) {
       .login-wrap, .playground-shell, .usage-layout { grid-template-columns: 1fr; }
+      .playground-shell {
+        grid-template-areas:
+          "request"
+          "results"
+          "diagnostics";
+        grid-template-rows: auto;
+        height: auto;
+        min-height: auto;
+      }
       .pane.request, .pane.results { border-right: 0; border-bottom: 1px solid var(--color-border); }
+      .pane.diagnostics { border-top: 0; }
       .grid.kpis, .usage-breakdown, .source-stats, .file-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid.split, .grid.form-split, .settings-layout, .settings-grid { grid-template-columns: 1fr; }
       .preview-rail, .settings-nav { position: static; }
@@ -1147,7 +1189,7 @@
       .page-header { align-items: flex-start; flex-direction: column; }
       .form-row { grid-template-columns: 1fr; }
       .form-row label { line-height: 1.4; }
-      .toast-stack { left: 16px; right: 16px; top: 72px; width: auto; }
+      .toast-stack { bottom: auto; left: 16px; right: 16px; top: 72px; width: auto; }
       .drawer { width: min(100vw, 720px); }
       .playground-shell { min-height: auto; }
       .surface-header { align-items: flex-start; flex-wrap: wrap; height: auto; padding-bottom: 8px; padding-top: 8px; }
@@ -2116,7 +2158,7 @@
         'modal.registryPreview': 'Registry preview',
         'modal.copyRegistry': 'Copy registry preview',
         'table.name': 'Name',
-        'table.sources': 'Sources',
+        'table.sources': 'Source count',
         'table.locus': 'Locus',
         'table.files': 'Files',
         'table.docs': 'Docs',
@@ -2520,7 +2562,7 @@
         'modal.registryPreview': '注册预览',
         'modal.copyRegistry': '复制注册预览',
         'table.name': '名称',
-        'table.sources': '数据源',
+        'table.sources': '数据源数',
         'table.locus': '位面',
         'table.files': '文件',
         'table.docs': '文档',
@@ -2662,7 +2704,7 @@
       ['#editKbButton', 'knowledge.detail.edit'], ['#testInPlayground', 'knowledge.detail.test'], ['#ingestButton', 'knowledge.detail.ingest'], ['[data-page="detail"] .surface-title:nth-of-type(1)', 'knowledge.detail.selectedSources'], ['[data-page="detail"] [data-panel="overview"] section .surface-title', 'knowledge.detail.selectedSources'], ['[data-page="detail"] [data-panel="overview"] section .muted', 'knowledge.detail.sourceSubtitle'], ['[data-page="detail"] [data-panel="overview"] .inline-note', 'knowledge.detail.overviewNote'], ['[data-page="detail"] aside .surface-header:nth-of-type(1) .surface-title', 'knowledge.detail.metadata'], ['[data-page="detail"] aside .surface-header:nth-of-type(2) .surface-title', 'knowledge.detail.recentFiles'], ['[data-page="detail"] [data-panel="kbsettings"] h2', 'knowledge.detail.kbDefaults'], ['label[for="kbDefaultEmbedding"]', 'knowledge.detail.defaultEmbedding'], ['#kbDefaultEmbedding + span', 'knowledge.detail.defaultEmbeddingHint'], ['label[for="kbCacheTtl"]', 'knowledge.detail.cacheTtl'], ['#kbCacheTtl + span', 'knowledge.detail.cacheTtlHint'], ['#deleteKb', 'knowledge.detail.delete'],
       ['section[data-page="sources"] h1', 'nav.sources'], ['section[data-page="sources"] .header-subtitle', 'sources.subtitle'], ['#sourceStatTotal + span', 'sources.stat.total'], ['#sourceStatHealthy + span', 'sources.stat.healthy'], ['#sourceStatAction + span', 'sources.stat.action'], ['#newSource', 'common.newSource'], ['#testSources', 'sources.runSmoke'],
       ['section[data-page="files"] h1', 'nav.files'], ['section[data-page="files"] .header-subtitle', 'files.subtitle'], ['#fileStatTotal + span', 'files.stat.total'], ['#fileStatSuccess + span', 'files.stat.success'], ['#fileStatPending + span', 'files.stat.pending'], ['#uploadFileButton', 'common.uploadFile'], ['#uploadZone strong', 'files.drop'], ['#uploadZone .section-note', 'files.accepted'], ['#chooseFiles', 'common.chooseFiles'], ['#reprocessFiles', 'files.reprocess'],
-      ['section[data-page="playground"] h1', 'nav.playground'], ['[data-tenant-prefix]', 'play.subtitleTenant'], ['.request .pane-header strong', 'play.requestBuilder'], ['.request-section:nth-child(1) .request-section-title > span:first-child', 'play.scope'], ['.request-section:nth-child(1) .mono-chip', 'play.locked'], ['.request-section:nth-child(1) .inline-note', 'play.tenantLocked'], ['#addKbChip', 'play.addKb'], ['.request-section:nth-child(1) .muted', 'play.emptyFanout'], ['.request-section:nth-child(2) .request-section-title', 'play.query'], ['.request-section:nth-child(3) .request-section-title', 'play.options'], ['#rerankLabel', 'play.rerank'], ['#multiQueryLabel', 'play.multiQuery'], ['label[for="fusionMode"].sr-only', 'play.fusionMode'], ['#formatDsl', 'play.format'], ['#insertTemplate', 'play.insertTemplate'], ['.resolved-panel summary', 'play.resolvedSummary'], ['.request .pane-body > .muted', 'play.shortcut'], ['#resultToggle [data-mode="visual"]', 'play.visual'], ['#resultToggle [data-mode="json"]', 'play.json'], ['#resultEmpty strong', 'play.emptyTitle'], ['#resultEmpty span', 'play.emptyBody'], ['.diagnostics .pane-header strong', 'play.sourcesStatus'],
+      ['section[data-page="playground"] h1', 'nav.playground'], ['[data-tenant-prefix]', 'play.subtitleTenant'], ['.request .pane-header strong', 'play.requestBuilder'], ['.request-section:nth-child(1) .request-section-title > span:first-child', 'play.scope'], ['.request-section:nth-child(1) .request-section-title > .mono-chip', 'play.locked'], ['.request-section:nth-child(1) .inline-note', 'play.tenantLocked'], ['#addKbChip', 'play.addKb'], ['.request-section:nth-child(1) .muted', 'play.emptyFanout'], ['.request-section:nth-child(2) .request-section-title', 'play.query'], ['.request-section:nth-child(3) .request-section-title', 'play.options'], ['#rerankLabel', 'play.rerank'], ['#multiQueryLabel', 'play.multiQuery'], ['label[for="fusionMode"].sr-only', 'play.fusionMode'], ['#formatDsl', 'play.format'], ['#insertTemplate', 'play.insertTemplate'], ['.resolved-panel summary', 'play.resolvedSummary'], ['.request .pane-body > .muted', 'play.shortcut'], ['#resultToggle [data-mode="visual"]', 'play.visual'], ['#resultToggle [data-mode="json"]', 'play.json'], ['#resultEmpty strong', 'play.emptyTitle'], ['#resultEmpty span', 'play.emptyBody'], ['.diagnostics .pane-header strong', 'play.sourcesStatus'],
       ['section[data-page="jobs"] h1', 'nav.jobs'], ['section[data-page="jobs"] .header-subtitle', 'jobs.subtitle'], ['#startJob', 'common.startIngest'], ['#retryJob', 'common.retry'], ['#cancelJob', 'common.cancel'], ['[data-page="jobDetail"] .surface:nth-of-type(1) .surface-title', 'jobs.stages'], ['[data-page="jobDetail"] aside.surface .surface-title', 'jobs.summary'], ['[data-job-target-label]', 'jobs.target'], ['#jobSummaryList', null], ['[data-page="jobDetail"] .grid + .surface .surface-title', 'jobs.logs'], ['#toggleLogs', 'jobs.collapse'],
       ['section[data-page="settings"] h1', 'nav.settings'], ['#saveSettings', 'common.save'], ['.settings-nav [data-settings-target="rateLimits"]', 'settings.rateLimits'], ['.settings-nav [data-settings-target="cache"]', 'settings.cache'], ['.settings-nav [data-settings-target="defaults"]', 'settings.defaults'], ['.settings-nav [data-settings-target="security"]', 'settings.security'], ['#rateLimits h2', 'settings.rateLimits'], ['#rateLimits .section-note', 'settings.rateNote'], ['label[for="tokenBudget"]', 'settings.tokenBudget'], ['#tokenBudget + span', 'settings.tokenBudgetHint'], ['label[for="requestBudget"]', 'settings.requestBudget'], ['#requestBudget + span', 'settings.requestBudgetHint'], ['#cache h2', 'settings.cache'], ['#cache .section-note', 'settings.cacheNote'], ['label[for="settingsCacheTtl"]', 'settings.cacheTtl'], ['#settingsCacheTtl + span', 'settings.seconds'], ['label[for="cacheScope"]', 'settings.cacheScope'], ['#cacheScope + span', 'settings.cacheScopeHint'], ['#defaults h2', 'settings.defaults'], ['#defaults .section-note', 'settings.defaultsNote'], ['label[for="settingsEmbeddingModel"]', 'settings.embeddingModel'], ['#settingsEmbeddingModel + span', 'settings.embeddingModelHint'], ['label[for="defaultTopK"]', 'settings.defaultTopK'], ['#defaultTopK + span', 'settings.defaultTopKHint'], ['label[for="defaultFusion"]', 'settings.fusionMode'], ['#defaultFusion + span', 'settings.fusionModeHint'], ['label[for="defaultRerank"]', 'settings.rerankPolicy'], ['#defaultRerank + span', 'settings.rerankPolicyHint'], ['#security h2', 'settings.security'], ['#security .section-note', 'settings.securityNote'], ['label[for="tenantMode"]', 'settings.tenantResolution'], ['#tenantMode + span', 'settings.tenantResolutionHint'], ['label[for="auditRetention"]', 'settings.auditRetention'], ['#auditRetention + span', 'settings.auditRetentionHint'], ['#resetSettings', 'common.reset'], ['#saveSettingsBottom', 'common.save'],
       ['#kbForm h3:nth-of-type(1)', 'modal.identity'], ['label[for="displayName"]', 'modal.displayName'], ['label[for="dataLocus"]', 'modal.dataLocus'], ['label[for="embedModel"]', 'modal.embeddingModel'], ['#kbForm .form-section:nth-child(1) .field-hint:first-of-type', 'modal.locusHint'], ['#kbForm .form-section:nth-child(2) h3', 'modal.selectFiles'], ['#kbForm .form-section:nth-child(2) .section-note', 'modal.selectFilesNote'], ['#kbForm .form-section:nth-child(3) h3', 'modal.selectSources'], ['#kbForm .form-section:nth-child(3) .section-note', 'modal.selectSourcesNote'], ['#kbForm .form-section:nth-child(4) h3', 'modal.ingestionPlan'], ['#kbModal .preview-rail .surface-title', 'modal.registryPreview'], ['#kbModal .modal-footer [data-close-modal]', 'common.cancel'], ['#kbModal button[type="submit"]', 'common.saveKb'],
@@ -3670,16 +3712,8 @@
     }
 
     function sourceSummary(ids) {
-      if (!ids || !ids.length) return `<span class="muted">${t('common.none')}</span>`;
-      const kinds = [];
-      ids.forEach(id => {
-        const src = dataSources.find(item => item.id === id);
-        const label = src ? ((connectorTypes[src.kind] && connectorTypes[src.kind].label) || src.kind) : id;
-        if (!kinds.includes(label)) kinds.push(label);
-      });
-      const shown = kinds.slice(0, 2).map(label => `<span class="backend-chip">${escapeHtml(label)}</span>`).join('');
-      const extra = kinds.length > 2 ? `<span class="count-chip">+${kinds.length - 2}</span>` : '';
-      return `<span class="src-summary" title="${escapeHtml(ids.join(', '))}"><span class="count-chip">${ids.length}</span>${shown}${extra}</span>`;
+      const list = Array.isArray(ids) ? ids : [];
+      return `<span class="source-count mono" title="${escapeHtml(list.join(', '))}">${list.length}</span>`;
     }
 
     const locusClass = { hybrid: 'info', ingested: 'ok', live: 'idle' };
@@ -4178,8 +4212,8 @@
         </div>`).join('');
       const partialValue = phase === 'running' ? statusLabel('pending') : (response.partial ? t('play.partial') : statusLabel('ok'));
       diagnosticsBody.innerHTML = `
-        ${rows}
-        <div style="margin:18px 0"><span class="mono" style="color:${response.partial ? 'var(--color-warning-text)' : 'var(--color-success-text)'}">${t('play.partial')}: ${partialValue}</span></div>
+        <div class="diag-list">${rows}</div>
+        <div class="diagnostic-summary ${response.partial ? 'warn' : 'ok'}"><span class="mono">${t('play.partial')}</span><strong>${partialValue}</strong></div>
         <dl class="kv-list">
           <div class="kv"><dt>embed</dt><dd>${timings.embed}</dd></div>
           <div class="kv"><dt>fanout</dt><dd>${timings.fanout}</dd></div>
@@ -4225,6 +4259,12 @@
       refreshIcons();
     }
 
+    function focusPlaygroundResults() {
+      document.querySelector('.pane.results')?.scrollTo({ top: 0 });
+      document.querySelector('.pane.diagnostics')?.scrollTo({ top: 0 });
+      document.querySelector('.playground-shell')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+
     function renderProgressBlocks(response) {
       resultEmpty.hidden = true;
       document.getElementById('partialBannerSlot').innerHTML = '';
@@ -4266,6 +4306,7 @@
       button.querySelector('span').textContent = t('play.running');
       document.getElementById('resultCount').textContent = t('play.loading');
       document.getElementById('totalMs').textContent = t('play.fanout');
+      focusPlaygroundResults();
       renderProgressBlocks(currentResponse);
       renderDiagnostics(currentResponse, 'running');
       currentResponse.sources_status.forEach((source, index) => {
